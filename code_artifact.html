@@ -1,0 +1,2754 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffd600">
+  <title>安迪·沃霍尔：重复的波普世界 · 3D 波普艺术岛屿展馆</title>
+  <style>
+:root {
+  --ink: #111111;
+  --magenta: #ff1e7a;
+  --yellow: #ffd600;
+  --blue: #0070ff;
+  --paper: #ffffff;
+  --offwhite: #f7f7f5;
+  --muted: #444444;
+  --border: 3px solid #111111;
+  --shadow: 6px 6px 0px #111111;
+  --shadow-sm: 4px 4px 0px #111111;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body {
+  background: var(--offwhite);
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+button { font: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Halftone dot utility pattern */
+.halftone-bg {
+  background-color: var(--paper);
+  background-image: radial-gradient(#11111122 1.25px, transparent 1.25px);
+  background-size: 10px 10px;
+}
+
+#world {
+  position: fixed; inset: 0 auto 0 0; width: 100%; height: 100%;
+  display: block; touch-action: none; cursor: grab; transition: width 1.5s;
+}
+#world:active { cursor: grabbing; }
+.entering #world { width: 100%; cursor: default; }
+
+/* Pop Art Comic / Silkscreen HUD */
+.brand {
+  position: fixed; left: 3.5%; top: 24px; z-index: 4;
+  font: 900 22px "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: .04em; display: flex; gap: 12px; align-items: center;
+  background: var(--paper); border: var(--border); box-shadow: var(--shadow-sm);
+  padding: 8px 14px;
+}
+.pop-badge {
+  padding: 5px 9px;
+  background: var(--magenta); color: #ffffff;
+  display: grid; place-items: center;
+  font: 900 13px/1 Arial, sans-serif; letter-spacing: .08em;
+  border: 2.5px solid var(--ink);
+  transform: rotate(-3deg);
+}
+.brand small {
+  display: block; font: 700 11px "PingFang SC", sans-serif;
+  letter-spacing: .08em; margin-top: 2px; color: var(--blue);
+}
+.weather {
+  position: fixed; right: 3.5%; top: 28px;
+  font: 800 12px "PingFang SC", sans-serif; color: var(--ink); z-index: 4; letter-spacing: .08em;
+  background: var(--yellow); border: var(--border); box-shadow: var(--shadow-sm);
+  padding: 7px 14px;
+}
+.caption {
+  position: fixed; left: 3.5%; bottom: 4.5%; z-index: 2;
+  background: var(--paper); border: var(--border); box-shadow: var(--shadow);
+  padding: 16px 20px; max-width: 440px;
+}
+.caption h1 {
+  font: 900 24px/1.25 "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: .03em; margin: 0 0 8px;
+  text-shadow: 2px 2px 0 var(--yellow);
+}
+.caption p {
+  font: 600 12.5px/1.65 "PingFang SC", sans-serif;
+  color: var(--muted); margin: 0;
+}
+.hint {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 4%;
+  font: 800 12px "PingFang SC", sans-serif; letter-spacing: .08em; color: var(--ink); z-index: 2;
+  background: var(--yellow); border: 2px solid var(--ink); padding: 5px 14px;
+}
+
+/* Entry Card */
+.choice {
+  position: fixed; left: 68%; top: 30%; width: 27%; max-width: 360px; z-index: 5;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .8s, transform .8s; pointer-events: none;
+  background: var(--paper);
+  background-image: radial-gradient(#11111118 1.2px, transparent 1.2px);
+  background-size: 9px 9px;
+  border: var(--border);
+  padding: 22px 24px;
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.ready .choice { opacity: 1; transform: none; pointer-events: auto; }
+.choice .seal-mark {
+  display: inline-block; padding: 3px 10px;
+  background: var(--blue); color: #ffffff; border: 2px solid var(--ink);
+  font: 900 11px Arial, sans-serif; letter-spacing: .12em; margin-bottom: 12px;
+}
+.choice h2 {
+  font: 900 clamp(20px, 1.85vw, 25px)/1.35 "PingFang SC", sans-serif;
+  margin: 0 0 10px;
+}
+.choice p {
+  font: 600 12px/1.7 "PingFang SC", sans-serif; color: var(--muted); margin: 0 0 18px;
+}
+.choices { display: flex; gap: 12px; }
+.choices button {
+  border: var(--border); padding: 10px 22px;
+  font: 900 14px "PingFang SC", sans-serif; letter-spacing: .08em; min-width: 102px;
+  transition: transform .15s, box-shadow .15s;
+  color: var(--ink); background: var(--paper); box-shadow: var(--shadow-sm);
+}
+.choices button:first-child {
+  background: var(--magenta); color: #ffffff;
+}
+.choices button:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.choices button:disabled { opacity: .6; cursor: default; }
+
+.signature {
+  position: fixed; right: 3.5%; bottom: 4.5%;
+  font: 900 12px Arial, "PingFang SC", sans-serif; letter-spacing: .12em; color: var(--ink); z-index: 2;
+  background: var(--paper); border: 2.5px solid var(--ink); padding: 6px 12px;
+}
+.entering .choice, .entering .caption, .entering .hint, .entering .weather, .entering .signature, .entering .brand {
+  opacity: 0; pointer-events: none; transition: opacity .5s;
+}
+
+/* Loading Screen */
+.loading {
+  position: fixed; inset: 0; z-index: 20;
+  background-color: var(--yellow);
+  background-image: radial-gradient(#11111126 1.6px, transparent 1.6px);
+  background-size: 12px 12px;
+  display: grid; place-items: center; transition: opacity .7s;
+}
+.loading.done { opacity: 0; pointer-events: none; }
+.load-inner {
+  width: 310px; text-align: center; background: var(--paper);
+  border: var(--border); box-shadow: 8px 8px 0 var(--ink); padding: 26px 24px;
+}
+.load-seal {
+  display: inline-block; padding: 8px 16px; margin: 0 auto 14px;
+  background: var(--magenta); color: #ffffff; border: var(--border);
+  font: 900 18px Arial, sans-serif; letter-spacing: .12em;
+  box-shadow: var(--shadow-sm);
+  animation: popPulse 1.6s ease-in-out infinite;
+}
+.load-inner h2 { font: 900 22px "PingFang SC", sans-serif; margin: 0 0 8px; }
+.load-inner p { font: 600 12px "PingFang SC", sans-serif; color: var(--muted); margin: 0 0 20px; }
+.track { height: 12px; background: #ffffff; border: 2.5px solid var(--ink); overflow: hidden; }
+.fill { width: 0; height: 100%; background: var(--blue); transition: width .15s linear; }
+.load-meta {
+  margin-top: 10px; display: flex; justify-content: space-between;
+  font: 800 11px "PingFang SC", sans-serif; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+@keyframes popPulse { 50% { transform: scale(1.05) rotate(-2deg); } }
+
+.transition-note {
+  position: fixed; z-index: 6; bottom: 9%; left: 50%; transform: translateX(-50%);
+  background: var(--yellow); border: var(--border); box-shadow: var(--shadow-sm);
+  padding: 8px 20px; font: 900 15px "PingFang SC", sans-serif; letter-spacing: .1em;
+  opacity: 0; transition: opacity .6s; pointer-events: none;
+}
+.entering .transition-note { opacity: 1; }
+.inside .transition-note { opacity: 0; }
+.skip {
+  position: fixed; right: 3.5%; top: 24px; z-index: 8;
+  background: var(--yellow); border: var(--border); box-shadow: var(--shadow-sm);
+  color: var(--ink); padding: 9px 18px; font: 900 12px "PingFang SC", sans-serif;
+}
+
+.inside #world { width: 100%; height: 100%; top: 0; cursor: grab; }
+.inside .brand, .inside .weather, .inside .caption, .inside .hint, .inside .signature { display: none; }
+
+/* Interior Pop HUD */
+.house-hud { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
+.house-hud button { pointer-events: auto; color: var(--ink); }
+.house-header {
+  position: absolute; top: 20px; left: 3%; right: 3%;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+}
+.house-header > div {
+  padding: 10px 16px; background: var(--paper);
+  border: var(--border); box-shadow: var(--shadow-sm);
+}
+.house-sign { font: 900 19px "PingFang SC", sans-serif; letter-spacing: .04em; }
+.breadcrumb { font: 700 11px "PingFang SC", sans-serif; color: var(--blue); margin: 4px 0 0; }
+.house-header nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.house-header nav button {
+  font: 800 12px "PingFang SC", sans-serif; padding: 9px 14px;
+  border: var(--border); background: var(--paper); box-shadow: var(--shadow-sm);
+}
+.house-header nav button:hover { background: var(--yellow); transform: translate(-1px, -1px); }
+.house-header nav button#to-island { background: var(--magenta); color: #ffffff; }
+.house-header nav.room-menu {
+  position: absolute; top: 54px; right: 0; display: flex; flex-direction: column; gap: 4px;
+  padding: 8px; background: var(--paper); border: var(--border);
+  min-width: 265px; pointer-events: auto; box-shadow: var(--shadow);
+}
+.house-header nav.room-menu button {
+  text-align: left; border: 2px solid transparent; box-shadow: none; background: none; padding: 8px 12px; font-size: 13px;
+}
+.house-header nav.room-menu button:hover,
+.house-header nav.room-menu button[aria-current=page] {
+  background: var(--yellow); border-color: var(--ink); font-weight: 900;
+}
+
+.view-controls {
+  position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px;
+  background: var(--paper); border: var(--border); box-shadow: var(--shadow-sm);
+  padding: 4px 8px; white-space: nowrap;
+}
+.view-controls button { border: 2px solid transparent; background: none; padding: 6px 12px; font: 800 12px "PingFang SC", sans-serif; min-width: 32px; }
+.view-controls button:disabled { opacity: .3; cursor: default; }
+.view-modes { display: flex; gap: 4px; }
+.view-modes button[aria-pressed=true] { background: var(--blue); color: #ffffff; border-color: var(--ink); }
+.control-separator { height: 20px; width: 2.5px; background: var(--ink); margin: 0 4px; }
+.room-help {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  font: 700 11px "PingFang SC", sans-serif; color: var(--ink);
+  background: var(--yellow); border: 2px solid var(--ink); padding: 3px 12px;
+  margin: 0; white-space: nowrap;
+}
+
+.hotspots { position: absolute; inset: 0; pointer-events: none; }
+.hotspot {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  padding: 7px 13px; font: 800 12px "PingFang SC", sans-serif; white-space: nowrap;
+  box-shadow: 4px 4px 0 var(--ink); transition: background .15s, transform .15s;
+}
+.hotspot:after {
+  content: ""; position: absolute; left: 50%; bottom: -14px;
+  width: 2.5px; height: 12px; background: var(--ink);
+}
+.hotspot:before {
+  content: ""; position: absolute; left: calc(50% - 5px); bottom: -21px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--magenta); border: 2px solid var(--ink);
+}
+.hotspot:hover { background: var(--yellow); }
+.hotspot .door-symbol { margin-right: 6px; color: var(--blue); font-weight: 900; }
+
+.walk-controls {
+  position: absolute; left: 22px; bottom: 78px;
+  display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(2, 38px);
+  gap: 4px; pointer-events: auto; user-select: none; touch-action: none;
+}
+.walk-controls button {
+  border: 2.5px solid var(--ink); background: var(--paper);
+  font: 900 16px Arial, sans-serif; color: var(--ink);
+  touch-action: none; box-shadow: 3px 3px 0 var(--ink);
+}
+.walk-controls button[data-walk=forward] { grid-column: 2; }
+.walk-controls button[data-walk=left] { grid-column: 1; grid-row: 2; }
+.walk-controls button[data-walk=backward] { grid-column: 2; grid-row: 2; }
+.walk-controls button[data-walk=right] { grid-column: 3; grid-row: 2; }
+.walk-controls button.pressed, .walk-controls button:active { background: var(--magenta); color: #ffffff; }
+.walk-controls span { grid-column: 1 / 4; text-align: center; color: var(--ink); font: 800 11px "PingFang SC", sans-serif; background: var(--yellow); border: 1.5px solid var(--ink); }
+
+.room-fade {
+  position: fixed; inset: 0; z-index: 12; background: var(--ink);
+  opacity: 0; pointer-events: none;
+}
+.room-fade.busy { pointer-events: auto; }
+
+/* Pop Art Dialogs */
+dialog {
+  padding: 0; border: 4px solid var(--ink); background: var(--paper); color: var(--ink);
+  width: 680px; max-width: 94vw; max-height: 90vh; overflow: auto;
+  box-shadow: 10px 10px 0 var(--ink);
+}
+dialog::backdrop { background: #11111188; backdrop-filter: blur(4px); }
+.card-body {
+  padding: 28px 32px; position: relative;
+  background-color: var(--paper);
+  background-image: radial-gradient(#11111114 1.2px, transparent 1.2px);
+  background-size: 10px 10px;
+}
+.card-tag {
+  display: inline-block; padding: 3px 10px; border: 2px solid var(--ink);
+  background: var(--yellow); font: 900 12px "PingFang SC", sans-serif; color: var(--ink);
+}
+.card-body h2 {
+  font: 900 22px/1.35 "PingFang SC", sans-serif;
+  margin: 12px 0 12px;
+}
+.card-body p {
+  font: 500 14px/1.8 "PingFang SC", sans-serif;
+  color: #222222; margin: 0 0 14px;
+}
+.close-btn {
+  position: absolute; right: 16px; top: 14px;
+  background: var(--magenta); color: #ffffff; border: 2.5px solid var(--ink);
+  width: 34px; height: 34px; font: 900 20px/1 Arial, sans-serif;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.close-btn:hover { background: var(--yellow); color: var(--ink); }
+
+.card-action {
+  border: 2.5px solid var(--ink); background: var(--magenta); color: #ffffff;
+  padding: 9px 18px; font: 900 13px "PingFang SC", sans-serif; margin-top: 6px;
+  box-shadow: 4px 4px 0 var(--ink); transition: transform .12s;
+}
+.card-action:hover { transform: translate(-1px, -1px); }
+.card-action.secondary {
+  background: var(--paper); color: var(--ink); margin-right: 8px;
+}
+.card-action.blue {
+  background: var(--blue); color: #ffffff; margin-right: 8px;
+}
+.card-action.yellow {
+  background: var(--yellow); color: var(--ink); margin-right: 8px;
+}
+
+.tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.tab-row button {
+  border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+  padding: 6px 12px; font: 800 12.5px "PingFang SC", sans-serif;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.tab-row button[aria-pressed=true] {
+  background: var(--blue); color: #ffffff;
+}
+
+.art-stage {
+  background: #ffffff; border: 3px solid var(--ink);
+  padding: 12px; margin: 10px 0 14px; text-align: center;
+  position: relative; overflow: hidden;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.art-stage canvas, .art-stage img {
+  max-width: 100%; max-height: 360px; height: auto; display: block; margin: 0 auto;
+  border: 2px solid var(--ink); object-fit: contain;
+}
+.upload-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+
+/* Interaction 1: 1950s Commercial Illustration Collage Palette */
+.asset-palette {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px; margin-bottom: 12px;
+}
+.asset-btn {
+  border: 2px solid var(--ink); background: #ffffff; padding: 7px 8px;
+  font: 800 12px "PingFang SC", sans-serif; text-align: center;
+  box-shadow: 3px 3px 0 var(--ink); transition: background .12s, transform .12s;
+}
+.asset-btn:hover { background: var(--yellow); transform: translate(-1px, -1px); }
+.asset-btn small { display: block; font: 700 10px "PingFang SC", sans-serif; color: var(--magenta); margin-top: 2px; }
+.status-pill {
+  display: inline-block; padding: 4px 12px; background: var(--yellow);
+  border: 2px solid var(--ink); font: 900 12px "PingFang SC", sans-serif; margin-bottom: 8px;
+}
+
+/* Interaction 2: Campbell's Soup Cans 4x4 Grid */
+.soup-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  background: #ffffff; border: 3px solid var(--ink); padding: 12px;
+  min-height: 240px; box-shadow: 4px 4px 0 var(--ink);
+}
+.soup-cell {
+  border: 2px solid var(--ink); background: #fffdf7; padding: 4px;
+  display: grid; place-items: center; cursor: pointer;
+  animation: popIn .22s cubic-bezier(.2, .9, .3, 1.2);
+}
+.soup-cell:hover { background: var(--yellow); }
+.soup-cell canvas { width: 100%; max-width: 82px; height: auto; display: block; }
+@keyframes popIn { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* Interaction 3: Celebrity Image Wall Grid */
+.celeb-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  margin: 12px 0;
+}
+.celeb-card {
+  border: 2.5px solid var(--ink); background: #ffffff; padding: 4px;
+  cursor: pointer; box-shadow: 3px 3px 0 var(--ink); transition: transform .15s;
+}
+.celeb-card:hover { transform: translateY(-3px); background: var(--yellow); }
+.celeb-card canvas { width: 100%; height: auto; display: block; border: 1.5px solid var(--ink); }
+.celeb-card span { display: block; font: 800 10.5px "PingFang SC", sans-serif; margin-top: 4px; text-align: center; }
+
+/* Interaction 4: Late Portrait Color Swatches */
+.swatch-group { margin-bottom: 10px; }
+.swatch-label { font: 900 12px "PingFang SC", sans-serif; margin-bottom: 6px; display: block; }
+.swatch-dot {
+  display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--ink);
+  vertical-align: -1px; margin-right: 5px;
+}
+
+/* Epilogue Quiz */
+.quiz-box { background: #ffffff; border: 3px solid var(--ink); padding: 16px; margin: 12px 0; box-shadow: 4px 4px 0 var(--ink); }
+.quiz-q { font: 900 15px/1.55 "PingFang SC", sans-serif; margin: 0 0 12px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opts button {
+  text-align: left; border: 2px solid var(--ink); background: var(--offwhite);
+  padding: 10px 14px; font: 700 13px "PingFang SC", sans-serif; color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.quiz-opts button:hover:not(:disabled) { background: var(--yellow); }
+.quiz-opts button.correct { background: #b8f5c8; border-color: var(--ink); }
+.quiz-opts button.wrong { background: #ffc2d4; border-color: var(--ink); }
+.quiz-feedback { font: 700 12.5px/1.65 "PingFang SC", sans-serif; color: var(--blue); margin-top: 10px; min-height: 20px; }
+
+.exit {
+  position: fixed; inset: 0; z-index: 30; background: var(--yellow);
+  display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .6s;
+}
+.leaving .exit { opacity: 1; pointer-events: auto; }
+.exit p {
+  font: 900 22px "PingFang SC", sans-serif; background: var(--paper);
+  border: var(--border); box-shadow: var(--shadow); padding: 20px 32px;
+}
+.error {
+  position: fixed; inset: 0; background: var(--paper); z-index: 40;
+  display: grid; place-content: center; text-align: center; padding: 25px;
+}
+.error button {
+  border: var(--border); background: var(--yellow); padding: 10px 20px; font-weight: 900;
+}
+
+@media (max-width: 760px) {
+  #world { width: 100%; height: 74%; top: 2%; }
+  .choice { left: 5%; top: auto; bottom: 6%; width: 90%; max-width: none; text-align: center; }
+  .choices { justify-content: center; }
+  .caption { display: none; }
+  .hint { left: 50%; bottom: 32%; width: max-content; }
+  .signature { bottom: 1.5%; right: 50%; transform: translateX(50%); }
+  .entering #world { height: 100%; top: 0; }
+  .walk-controls { left: 14px; bottom: 140px; }
+  .view-controls { bottom: 50px; max-width: 96vw; }
+  .room-help { bottom: 20px; }
+  .celeb-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after { animation: none !important; transition-duration: .01ms !important; }
+  .hint { display: none; }
+}
+  </style>
+</head>
+<body>
+<canvas id="world" aria-label="安迪·沃霍尔重复的波普世界三维微缩岛屿展馆"></canvas>
+<header class="brand">
+  <span class="pop-badge" aria-hidden="true">POP!</span>
+  <div>安迪·沃霍尔：重复的波普世界<small>1950s—1980s 波普艺术微缩岛屿展馆</small></div>
+</header>
+<div class="weather">★ &nbsp;丝网印刷 · 消费符号 · 大众图像</div>
+<div class="caption">
+  <h1>重复制造奇观，大众即艺术。</h1>
+  <p>从 1950 年代商业鞋履插画到 1962 年汤罐矩阵，再到丝网明星与晚期撞色肖像，漫游六大波普艺术空间。</p>
+</div>
+<div class="hint">拖动环赏波普艺术微缩岛屿</div>
+<section class="choice" aria-labelledby="question" aria-hidden="true">
+  <span class="seal-mark">THE POP ISLAND · 1950–1987</span>
+  <h2 id="question">是否步入<br>重复的波普世界？</h2>
+  <p>序厅 · 商业插画室 · 商品艺术展厅 · 明星图像墙 · 晚期肖像室 · 尾厅</p>
+  <div class="choices"><button id="yes" disabled>入馆</button><button id="no" disabled>暂别</button></div>
+</section>
+<div class="signature">SILKSCREEN · MASS PRODUCTION</div>
+
+<div class="loading" role="status" aria-label="波普世界正在加载">
+  <div class="load-inner">
+    <div class="load-seal" aria-hidden="true">POP ART</div>
+    <h2>重复的波普世界</h2>
+    <p>错落阶梯、半调网点与六大波普展厅正在落成。</p>
+    <div class="track" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div></div>
+    <div class="load-meta"><span id="load-label">校准丝网印刷色版</span><span id="percent">0%</span></div>
+  </div>
+</div>
+<p class="transition-note" aria-live="polite">波普大门开启，欢迎进入入口序厅。</p>
+<button id="skip" class="skip" hidden>直接入馆</button>
+
+<section id="house-hud" class="house-hud" hidden aria-label="展区导览">
+  <header class="house-header">
+    <div><span class="house-sign">安迪·沃霍尔：重复的波普世界</span><p class="breadcrumb">波普岛屿 / <span id="room-name">入口序厅</span></p></div>
+    <nav>
+      <button id="room-map" aria-expanded="false" aria-controls="room-menu">六大展区导览</button>
+      <button id="to-island">回到岛屿外景</button>
+    </nav>
+    <nav class="room-menu" id="room-menu" hidden aria-label="选择展区">
+      <button data-room="entrance">0. 入口序厅 · 沃霍尔与波普艺术</button>
+      <button data-room="illustration">1. 第一阶段 · 商业插画室 (1950s)</button>
+      <button data-room="commodity">2. 第二阶段 · 商品艺术展厅 (1960–1962)</button>
+      <button data-room="celebrity">3. 第三阶段 · 明星图像墙 (1962–1967)</button>
+      <button data-room="portrait">4. 第四阶段 · 晚期肖像室 (1968–1980s)</button>
+      <button data-room="epilogue">5. 尾厅 · 总结与互动问答</button>
+    </nav>
+  </header>
+  <div id="hotspots" class="hotspots"></div>
+  <div id="walk-controls" class="walk-controls" role="group" aria-label="走动控制" hidden>
+    <button data-walk="forward" aria-label="向前走">↑</button>
+    <button data-walk="left" aria-label="向左走">←</button>
+    <button data-walk="backward" aria-label="向后走">↓</button>
+    <button data-walk="right" aria-label="向右走">→</button>
+    <span>走动</span>
+  </div>
+  <div class="view-controls" aria-label="视角控制">
+    <div class="view-modes">
+      <button id="mini-view" aria-pressed="false">微缩视角</button>
+      <button id="pan-view" aria-pressed="true">自由走动</button>
+    </div>
+    <span class="control-separator"></span>
+    <button id="zoom-out" disabled aria-label="拉远视角">−</button>
+    <button id="zoom-in" disabled aria-label="拉近视角">＋</button>
+    <button id="reset-view" aria-label="重置视角">↺</button>
+  </div>
+  <p class="room-help" id="room-help">WASD 走动 · 拖动转向 · 点击热点互动或切换展厅</p>
+</section>
+<div class="room-fade" id="room-fade" aria-hidden="true"></div>
+
+<input type="file" id="art-file-input" accept="image/*" hidden>
+
+<!-- General Info / Inspect Dialog -->
+<dialog id="inspect-dialog" aria-labelledby="inspect-title">
+  <article class="card-body">
+    <button class="close-btn" id="inspect-close" aria-label="关闭">×</button>
+    <span class="card-tag" id="inspect-tag">波普展陈</span>
+    <h2 id="inspect-title">展品详情</h2>
+    <p id="inspect-body"></p>
+    <button class="card-action" id="inspect-ok">关闭卡片</button>
+  </article>
+</dialog>
+
+<!-- User Image Upload Dialog -->
+<dialog id="upload-dialog" aria-labelledby="upload-title">
+  <article class="card-body">
+    <button class="close-btn" id="upload-close" aria-label="关闭">×</button>
+    <span class="card-tag">自定义展墙 · 上传图片</span>
+    <h2 id="upload-title">上传作品至展墙</h2>
+    <div class="art-stage" id="upload-stage"></div>
+    <p id="upload-desc">选择本地图片后，作品将即时同步展示在当前展厅的三维画框中。</p>
+    <div class="upload-bar">
+      <button class="card-action blue" id="upload-pick-btn">选择本地图片</button>
+      <button class="card-action secondary" id="upload-done-btn">确认关闭</button>
+    </div>
+  </article>
+</dialog>
+
+<!-- Interaction 1: 1950s Commercial Illustration Collage -->
+<dialog id="collage-dialog" aria-labelledby="collage-title">
+  <article class="card-body">
+    <button class="close-btn" id="collage-close" aria-label="关闭">×</button>
+    <span class="card-tag">第一阶段 · 商业插画室（1950年代）</span>
+    <h2 id="collage-title">商业插画拼贴台</h2>
+    <p>点击下方预设的墨渍线鞋履插画、时尚字体与波普装饰元素，将其拼贴到画布中；完成后可同步挂上插画室展墙。</p>
+    <div class="asset-palette" id="collage-palette"></div>
+    <div class="status-pill" id="collage-status">已添加元素：0 件</div>
+    <div class="art-stage">
+      <canvas id="collage-canvas" width="540" height="360"></canvas>
+    </div>
+    <div class="upload-bar">
+      <button class="card-action secondary" id="collage-clear">清空</button>
+      <button class="card-action blue" id="collage-upload">上传自备素材</button>
+      <button class="card-action" id="collage-finish">完成</button>
+    </div>
+  </article>
+</dialog>
+
+<!-- Interaction 2: 1960-1962 Commodity Art Soup Cans -->
+<dialog id="soup-dialog" aria-labelledby="soup-title">
+  <article class="card-body">
+    <button class="close-btn" id="soup-close" aria-label="关闭">×</button>
+    <span class="card-tag">第二阶段 · 商品艺术展厅（1960—1962年）</span>
+    <h2 id="soup-title">汤罐批量复制矩阵（最多 16 罐）</h2>
+    <p>1962 年沃霍尔以货架排列的方式展出 32 幅《金宝汤罐头》。点击汤罐或下方按钮生成复制品（最多 16 个），自动排列为整齐网格。</p>
+    <div class="status-pill" id="soup-count-label">当前数量：1 / 16 罐</div>
+    <div class="soup-grid" id="soup-grid" aria-label="汤罐网格"></div>
+    <div class="upload-bar">
+      <button class="card-action" id="soup-add">点击复制汤罐 (+1)</button>
+      <button class="card-action secondary" id="soup-reset">重置</button>
+    </div>
+  </article>
+</dialog>
+
+<!-- Interaction 3: 1962-1967 Celebrity Image Wall (Inspect & Zoom ONLY, No Copying) -->
+<dialog id="celeb-dialog" aria-labelledby="celeb-title">
+  <article class="card-body">
+    <button class="close-btn" id="celeb-close" aria-label="关闭">×</button>
+    <span class="card-tag">第三阶段 · 明星图像墙（1962—1967年）</span>
+    <h2 id="celeb-title">丝网明星肖像系列（点击放大赏析）</h2>
+    <p>点击任意一幅预设明星丝网肖像，查看放大细节、作品名称、创作年代与艺术史背景。</p>
+    <div class="celeb-grid" id="celeb-grid"></div>
+    <div class="art-stage" id="celeb-detail-box">
+      <canvas id="celeb-zoom-canvas" width="320" height="320"></canvas>
+      <h3 id="celeb-art-name" style="margin:10px 0 4px;font:900 18px 'PingFang SC',sans-serif;"></h3>
+      <div id="celeb-art-year" style="font:800 12px Arial,sans-serif;color:var(--magenta);margin-bottom:8px;"></div>
+      <p id="celeb-art-desc" style="margin:0;text-align:left;font-size:13px;"></p>
+    </div>
+  </article>
+</dialog>
+
+<!-- Interaction 4: 1968-1980s Late Portrait Studio (Layered Color Switching) -->
+<dialog id="portrait-dialog" aria-labelledby="portrait-title">
+  <article class="card-body">
+    <button class="close-btn" id="portrait-close" aria-label="关闭">×</button>
+    <span class="card-tag">第四阶段 · 晚期肖像室（1968—1980年代）</span>
+    <h2 id="portrait-title">丝网肖像分层配色实验台</h2>
+    <p>通过独立分层的丝网色版（背景色版、面部肤色版、发丝暗部版、唇彩与高光点缀版、黑色油墨轮廓版）切换撞色组合，并实时同步至展厅画架。</p>
+    <div class="art-stage">
+      <canvas id="portrait-canvas" width="340" height="360"></canvas>
+    </div>
+    <div class="swatch-group">
+      <span class="swatch-label">① 切换背景配色：</span>
+      <div class="tab-row" id="bg-swatches"></div>
+    </div>
+    <div class="swatch-group">
+      <span class="swatch-label">② 切换人物分层配色：</span>
+      <div class="tab-row" id="fg-swatches"></div>
+    </div>
+    <div class="upload-bar">
+      <button class="card-action yellow" id="portrait-reset">恢复默认配色</button>
+      <button class="card-action secondary" id="portrait-ok">完成并返回展厅</button>
+    </div>
+  </article>
+</dialog>
+
+<!-- Epilogue: Summary & 4 Art-History Quiz Questions -->
+<dialog id="quiz-dialog" aria-labelledby="quiz-title">
+  <article class="card-body">
+    <button class="close-btn" id="quiz-close" aria-label="关闭">×</button>
+    <span class="card-tag">尾厅 · 展览总结与互动问答</span>
+    <h2 id="quiz-title">波普艺术史互动问答（共 4 题）</h2>
+    <div class="quiz-box">
+      <p class="quiz-q" id="quiz-q"></p>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <p class="quiz-feedback" id="quiz-feedback"></p>
+    </div>
+    <button class="card-action" id="quiz-next" hidden>下一题 →</button>
+  </article>
+</dialog>
+
+<div class="exit"><p>每个人都能成名十五分钟 —— 后会有期。</p></div>
+<div class="error" id="error" hidden><h2>波普展馆暂时没能打开</h2><p id="error-message"></p><button onclick="location.reload()">重新打开</button></div>
+<script>addEventListener('error',function(e){var el=document.getElementById('error'),msg=document.getElementById('error-message');if(el&&el.hidden){el.hidden=false;msg.textContent='页面运行出错：'+(e.message||'请使用开启硬件加速的 Chrome / Edge 浏览器打开。');}});</script>
+
+<script>
+/* Native WebGL Engine + Pop-Art Isometric Diorama Island + Halftone & Print Grain Shaders */
+window.Garden = (() => {
+  'use strict';
+  const canvas = document.querySelector('#world');
+  const glOpts = { antialias: true, alpha: false, preserveDrawingBuffer: true };
+  const gl = canvas.getContext('webgl', glOpts) || canvas.getContext('experimental-webgl', glOpts);
+  if (!gl) throw Error('请使用支持 WebGL 的浏览器，并开启硬件加速。');
+
+  const rand = (() => {
+    let s = 1962;
+    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  })();
+
+  const rgb = h => {
+    const n = parseInt(h.replace('#', ''), 16);
+    return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+  };
+
+  // Pop Art Palette: Black, White, Magenta (#ff1e7a), Bright Yellow (#ffd600), Electric Blue (#0070ff)
+  const C = {
+    black:   rgb('#111111'),
+    white:   rgb('#ffffff'),
+    off:     rgb('#f3f2ed'),
+    gray:    rgb('#dcdad3'),
+    magenta: rgb('#ff1e7a'),
+    yellow:  rgb('#ffd600'),
+    blue:    rgb('#0070ff'),
+    cyan:    rgb('#18b6ff'),
+    pink:    rgb('#ff8fc0'),
+    silver:  rgb('#c9ccd1'),
+    wall:    rgb('#ffffff'),
+    trim:    rgb('#111111'),
+    tile:    rgb('#222222'),
+    lacquer: rgb('#ff1e7a'),
+    wood:    rgb('#ffd600'),
+    stone:   rgb('#dcdad3'),
+    azurite: rgb('#0070ff'),
+    water:   rgb('#0070ff'),
+    gold:    rgb('#ffd600'),
+    dark:    rgb('#111111')
+  };
+
+  const sub = (a, b) => a.map((v, i) => v - b[i]);
+  const add = (a, b) => a.map((v, i) => v + b[i]);
+  const mul = (a, s) => a.map(v => v * s);
+  const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => { const n = Math.hypot(...a) || 1; return a.map(v => v / n); };
+  const safeColor = c => (Array.isArray(c) && c.length >= 3) ? c : [0.5, 0.5, 0.5];
+
+  function multiply(a, b) {
+    const r = new Float32Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let row = 0; row < 4; row++)
+        for (let k = 0; k < 4; k++) r[c * 4 + row] += a[k * 4 + row] * b[c * 4 + k];
+    return r;
+  }
+  function lookAt(eye, target) {
+    const z = norm(sub(eye, target)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]);
+  }
+  function perspective(fov, aspect) {
+    const f = 1 / Math.tan(fov / 2), n = .06, far = 120;
+    return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + n) / (n - far), -1, 0, 0, 2 * far * n / (n - far), 0]);
+  }
+  function ortho(l, r, b, t, n, f) {
+    return new Float32Array([2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1]);
+  }
+
+  const identity = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  function doorMatrix(a) {
+    const c = Math.cos(a), s = Math.sin(a), x = -.46, z = 4.95;
+    return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x - c * x - s * z, 0, z + s * x - c * z, 1]);
+  }
+
+  let geometry = [], doors = [], active = geometry;
+  function vertex(p, n, c, k = 0) {
+    const col = safeColor(c);
+    active.push(p[0] || 0, p[1] || 0, p[2] || 0, n[0] || 0, n[1] || 1, n[2] || 0, col[0], col[1], col[2], k);
+  }
+  function tri(a, b, c, color, k = 0) {
+    const n = norm(cross(sub(b, a), sub(c, a)));
+    vertex(a, n, color, k); vertex(b, n, color, k); vertex(c, n, color, k);
+  }
+  function quad(a, b, c, d, color, k = 0) { tri(a, b, c, color, k); tri(a, c, d, color, k); }
+  function box(x, y, z, w, h, d, c, k = 0) {
+    const a = x - w / 2, b = x + w / 2, l = y - h / 2, u = y + h / 2, n = z - d / 2, f = z + d / 2;
+    quad([a, l, f], [b, l, f], [b, u, f], [a, u, f], c, k);
+    quad([b, l, n], [a, l, n], [a, u, n], [b, u, n], c, k);
+    quad([b, l, f], [b, l, n], [b, u, n], [b, u, f], c, k);
+    quad([a, l, n], [a, l, f], [a, u, f], [a, u, n], c, k);
+    quad([a, u, f], [b, u, f], [b, u, n], [a, u, n], c, k);
+    quad([a, l, n], [b, l, n], [b, l, f], [a, l, f], c, k);
+  }
+  // Pop-art architectural block with bold black ink edge outline
+  function popBlock(x, y, z, w, h, d, c, k = 0, t = .055) {
+    box(x, y, z, w, h, d, c, k);
+    const a = x - w / 2, b = x + w / 2, l = y - h / 2, u = y + h / 2, n = z - d / 2, f = z + d / 2;
+    const edges = [
+      [[a, u, f], [b, u, f]], [[b, u, f], [b, u, n]], [[b, u, n], [a, u, n]], [[a, u, n], [a, u, f]],
+      [[a, l, f], [b, l, f]], [[b, l, f], [b, l, n]], [[b, l, n], [a, l, n]], [[a, l, n], [a, l, f]],
+      [[a, l, f], [a, u, f]], [[b, l, f], [b, u, f]], [[b, l, n], [b, u, n]], [[a, l, n], [a, u, n]]
+    ];
+    for (const [p0, p1] of edges) {
+      box((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2,
+          Math.abs(p1[0] - p0[0]) + t, Math.abs(p1[1] - p0[1]) + t, Math.abs(p1[2] - p0[2]) + t, C.black, 0);
+    }
+  }
+  function sphere(x, y, z, rx, ry, rz, c, k = 0, slices = 10, rings = 6) {
+    const point = (i, j) => {
+      const u = i / slices * Math.PI * 2, v = j / rings * Math.PI;
+      return [x + Math.cos(u) * Math.sin(v) * rx, y + Math.cos(v) * ry, z + Math.sin(u) * Math.sin(v) * rz];
+    };
+    for (let j = 0; j < rings; j++)
+      for (let i = 0; i < slices; i++) {
+        const a = point(i, j), b = point(i + 1, j), cc = point(i + 1, j + 1), d = point(i, j + 1);
+        for (const p of [a, b, cc, a, cc, d])
+          vertex(p, norm([(p[0] - x) / rx ** 2, (p[1] - y) / ry ** 2, (p[2] - z) / rz ** 2]), c, k);
+      }
+  }
+  function rod(a, b, r, c, sides = 8, r2 = r) {
+    const axis = norm(sub(b, a));
+    const u = norm(cross(axis, Math.abs(axis[1]) > .95 ? [1, 0, 0] : [0, 1, 0]));
+    const v = cross(axis, u);
+    for (let i = 0; i < sides; i++) {
+      const point = (p, k, rr) => add(p, add(mul(u, Math.cos(k / sides * Math.PI * 2) * rr), mul(v, Math.sin(k / sides * Math.PI * 2) * rr)));
+      const p = point(a, i, r), q = point(a, i + 1, r), s = point(b, i + 1, r2), t = point(b, i, r2);
+      quad(p, q, s, t, c); tri(a, q, p, c); tri(b, t, s, c);
+    }
+  }
+  function cylinder(x, y, z, r, h, c, sides = 24, r2 = r) {
+    rod([x, y - h / 2, z], [x, y + h / 2, z], r, c, sides, r2);
+  }
+  function arch(x, y, z, w, h, c, side = false) {
+    const col = safeColor(c);
+    const r = w / 2, cy = y + h - r;
+    const point = (u, v) => side ? [x, v, z + u] : [x + u, v, z];
+    const pts = [point(-r, y), point(r, y), point(r, cy)];
+    for (let i = 1; i <= 20; i++) {
+      const a = i / 20 * Math.PI;
+      pts.push(point(Math.cos(a) * r, cy + Math.sin(a) * r));
+    }
+    for (let i = 1; i < pts.length - 1; i++) tri(pts[0], pts[i], pts[i + 1], col);
+  }
+  function archFrame(x, y, z, w, h, c, side = false, thick = .085) {
+    const col = safeColor(c);
+    const r = w / 2, cy = y + h - r;
+    const point = (u, v) => side ? [x, v, z + u] : [x + u, v, z];
+    rod(point(-r, y), point(-r, cy), thick, col);
+    rod(point(r, y), point(r, cy), thick, col);
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI, b = (i + 1) / 24 * Math.PI;
+      rod(point(Math.cos(a) * r, cy + Math.sin(a) * r), point(Math.cos(b) * r, cy + Math.sin(b) * r), thick, col, 6);
+    }
+  }
+
+  // Interlocking Pop-Art Staircase
+  function popStair(x0, y0, z0, dx, dy, dz, steps, width, c1, c2) {
+    for (let i = 0; i < steps; i++) {
+      const t = (i + .5) / steps;
+      const sx = x0 + dx * t;
+      const sy = y0 + dy * t;
+      const sz = z0 + dz * t;
+      const col = i % 2 === 0 ? c1 : c2;
+      popBlock(sx, sy, sz, Math.abs(dx) > Math.abs(dz) ? Math.abs(dx) / steps + .06 : width, Math.abs(dy) / steps + .14, Math.abs(dz) >= Math.abs(dx) ? Math.abs(dz) / steps + .06 : width, col, 1, .035);
+    }
+  }
+
+  // EXTERIOR: Pop-Art Isometric Architectural Diorama Island with 6 Distinct Architectural Landmarks
+  function makeScene() {
+    // Studio Floor (k=3 halftone background)
+    box(0, -1.25, 0, 180, .05, 180, rgb('#f3f2ed'), 3);
+
+    // 1. Thick Black-Outlined Square Exhibition Plinth & Optical Checkerboard Base
+    popBlock(0, -.92, 0, 16.4, .56, 16.4, C.black, 0, .06);
+    popBlock(0, -.58, 0, 15.8, .16, 15.8, C.white, 1, .05);
+
+    // Electric Blue Pop Sea / Graphic Grid Pool (k=2 animated halftone wave)
+    quad([-7.6, -.46, -7.6], [-7.6, -.46, 7.6], [7.6, -.46, 7.6], [7.6, -.46, -7.6], C.blue, 2);
+    // Bold Black & White Checkerboard Central Plaza Island
+    for (let ix = -5; ix <= 5; ix++) {
+      for (let iz = -5; iz <= 5; iz++) {
+        if (Math.hypot(ix, iz) > 5.7) continue;
+        const col = (ix + iz) % 2 === 0 ? C.white : C.black;
+        box(ix * 1.15, -.36, iz * 1.15, 1.14, .18, 1.14, col, (ix + iz) % 2 === 0 ? 1 : 0);
+      }
+    }
+    popBlock(0, -.37, 0, 12.6, .16, 12.6, C.yellow, 1, .06);
+
+    // 2. ZONE 0 (Front Center): 入口序厅 — Black & White Striped Entrance Pavilion + Interactive Entry Door
+    const ez = 4.25;
+    popBlock(0, .95, ez, 3.4, 2.4, 1.7, C.white, 1, .065);
+    // Bold vertical black & white stripes on facade
+    for (let sx = -1.45; sx <= 1.45; sx += .36) {
+      if (Math.abs(sx) < .58) continue;
+      box(sx, 1.05, ez + .87, .16, 2.1, .05, C.black);
+    }
+    // Bright Yellow & Magenta Stepped Roof Crown
+    popBlock(0, 2.32, ez, 3.8, .34, 2.0, C.yellow, 1, .065);
+    popBlock(0, 2.66, ez, 2.4, .34, 1.4, C.magenta, 1, .065);
+    addSign('exterior', {
+      text: 'ANDY WARHOL · 波普世界',
+      position: [0, 2.34, ez + 1.03], width: 3.1, height: .34, wall: null, color: '#111111', fontSize: 120, bg: '#ffd600'
+    });
+    // Entrance optical stairs
+    popStair(0, -.25, 6.2, 0, .42, -1.0, 4, 1.6, C.black, C.white);
+    // Archway frame
+    archFrame(0, .15, ez + .88, .96, 1.62, C.black, false, .085);
+    box(0, .92, ez - .72, 1.05, 1.55, .05, C.black);
+
+    // Interactive Entry Door (hinged at x=-0.46, z=4.95 matching doorMatrix)
+    active = doors;
+    arch(0, .16, 4.95, .88, 1.54, C.magenta);
+    archFrame(0, .18, 4.96, .80, 1.46, C.black, false, .035);
+    box(0, .92, 4.98, .72, .08, .05, C.yellow);
+    sphere(.28, .92, 5.02, .05, .05, .05, C.yellow);
+    active = geometry;
+
+    // 3. ZONE 1 (Front-Left): 第一阶段 · 商业插画室 (1950s) — Bright Yellow Studio + Giant Ink Bottle & Pen
+    popBlock(-4.2, .75, 2.6, 2.8, 1.9, 2.5, C.yellow, 1, .065);
+    popBlock(-4.2, 1.88, 2.6, 3.05, .28, 2.75, C.white, 1, .065);
+    // Giant Ink Bottle & Dip Pen Sculpture on Roof
+    cylinder(-4.5, 2.45, 2.5, .42, .75, C.black, 14);
+    cylinder(-4.5, 2.88, 2.5, .24, .22, C.magenta, 14);
+    rod([-4.4, 2.9, 2.5], [-3.4, 3.95, 2.1], .055, C.blue, 8, .015);
+    popStair(-2.6, -.15, 3.4, 1.3, 1.25, -.6, 7, .78, C.yellow, C.black);
+
+    // 4. ZONE 2 (Front-Right): 第二阶段 · 商品艺术展厅 (1960–1962) — Electric Blue Cube + Giant Campbell's Soup Can
+    popBlock(4.3, .85, 2.4, 2.8, 2.1, 2.6, C.blue, 1, .065);
+    popBlock(4.3, 2.08, 2.4, 3.0, .28, 2.8, C.black, 0, .065);
+    // Giant Soup Can Landmark
+    cylinder(4.3, 2.95, 2.4, .68, 1.45, C.magenta, 20);
+    cylinder(4.3, 2.55, 2.4, .695, .68, C.white, 20);
+    cylinder(4.3, 3.70, 2.4, .71, .09, C.yellow, 20);
+    cylinder(4.3, 2.22, 2.4, .71, .09, C.yellow, 20);
+    popStair(2.7, -.15, 3.1, -1.3, 1.35, -.7, 7, .78, C.blue, C.white);
+
+    // 5. ZONE 3 (Back-Left): 第三阶段 · 明星图像墙 (1962–1967) — Tall Magenta Silkscreen Tower + 3x2 Color Grid Facade
+    popBlock(-4.0, 1.55, -2.5, 3.1, 3.5, 2.6, C.magenta, 1, .07);
+    popBlock(-4.0, 3.48, -2.5, 3.4, .32, 2.9, C.yellow, 1, .07);
+    // Grid of Pop Portrait Panels on Front Face
+    const gridCols = [C.yellow, C.blue, C.white, C.cyan, C.magenta, C.yellow];
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        popBlock(-4.85 + c * .85, 1.35 + r * 1.15, -1.14, .68, .92, .12, gridCols[r * 3 + c], 1, .035);
+      }
+    }
+    popStair(-4.1, 1.65, .8, .1, 1.65, -2.0, 8, .85, C.magenta, C.white);
+
+    // 6. ZONE 4 (Back-Right): 第四阶段 · 晚期肖像室 (1968–1980s) — Interlocking Geometric Studio
+    popBlock(4.1, 1.45, -2.5, 3.0, 3.3, 2.6, C.white, 1, .07);
+    popBlock(4.6, 2.1, -2.1, 2.1, 2.2, 2.1, C.yellow, 1, .065);
+    popBlock(3.5, 1.2, -3.1, 1.9, 2.4, 1.8, C.blue, 1, .065);
+    popBlock(4.1, 3.32, -2.5, 3.3, .28, 2.8, C.magenta, 1, .065);
+    popStair(4.1, 1.65, .8, -.1, 1.65, -2.0, 8, .85, C.blue, C.yellow);
+
+    // 7. ZONE 5 (Center-Back Summit): 尾厅 · 总结与互动问答 — Iconic Tri-Color Pop Monument
+    popBlock(0, 1.35, -3.6, 3.4, 3.1, 2.4, C.black, 0, .07);
+    popBlock(0, 3.12, -3.6, 2.4, .42, 1.9, C.blue, 1, .06);
+    popBlock(0, 3.56, -3.6, 1.7, .42, 1.4, C.yellow, 1, .06);
+    popBlock(0, 4.00, -3.6, 1.0, .42, .9, C.magenta, 1, .06);
+    sphere(0, 4.55, -3.6, .35, .35, .35, C.white, 1, 12, 8);
+    // Grand Central Connecting Staircases
+    popStair(-1.4, 2.6, -2.3, 1.4, .65, -1.0, 5, .75, C.yellow, C.black);
+    popStair(1.4, 2.6, -2.3, -1.4, .65, -1.0, 5, .75, C.magenta, C.white);
+    popStair(0, -.2, 2.2, 0, 1.45, -4.4, 11, 1.1, C.white, C.black);
+  }
+
+  const vs = `
+    attribute vec3 aPosition, aNormal, aColor;
+    attribute float aKind;
+    uniform mat4 uVP, uModel, uLightVP;
+    uniform float uTime;
+    varying vec3 vNormal, vColor, vWorld;
+    varying vec4 vShadow;
+    varying float vKind;
+    void main() {
+      vec3 p = aPosition;
+      vec4 world = uModel * vec4(p, 1.);
+      vWorld = world.xyz;
+      vNormal = mat3(uModel) * aNormal;
+      vColor = aColor;
+      vKind = aKind;
+      vShadow = uLightVP * world;
+      gl_Position = uVP * world;
+    }
+  `;
+  const fs = `
+    precision highp float;
+    varying vec3 vNormal, vColor, vWorld;
+    varying vec4 vShadow;
+    varying float vKind;
+    uniform sampler2D uShadow;
+    uniform float uTime;
+    uniform vec3 uEye;
+    uniform float uIndoor;
+    float depth(vec4 c) { return dot(c, vec4(1./16777216., 1./65536., 1./256., 1.)); }
+    float visibility() {
+      vec3 p = vShadow.xyz / vShadow.w * .5 + .5;
+      if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1.) return 1.;
+      float s = 0.;
+      float bias = max(.0016 * (1. - dot(normalize(vNormal), normalize(vec3(-8., 15., 9.)))), .0006);
+      for (int x = -1; x <= 1; x++)
+        for (int y = -1; y <= 1; y++) {
+          float d = depth(texture2D(uShadow, p.xy + vec2(float(x), float(y)) / 1536.));
+          s += p.z - bias < d ? 1. : .0;
+        }
+      return .58 + .42 * s / 9.;
+    }
+    float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+    void main() {
+      vec3 n = normalize(vNormal);
+      float sun = max(dot(n, normalize(vec3(-8., 15., 9.))), 0.);
+      float sh = visibility();
+      vec3 color = pow(vColor, vec3(2.2));
+      // Subtle silkscreen print grain
+      float grain = (hash(floor(vWorld * 110.)) - .5) * .032;
+      vec3 lit = color * (.68 + sun * .62 * sh + max(n.y, 0.) * .10 + grain);
+      // Ben-Day halftone dots on Pop-Art surfaces (vKind == 1)
+      if (vKind > .5 && vKind < 1.5) {
+        vec2 grid = fract(vWorld.xz * 7.5 + vWorld.y * 5.0) - .5;
+        float dotMask = smoothstep(.24, .18, length(grid));
+        lit = mix(lit, lit * .82, dotMask * .42);
+      }
+      // Animated Graphic Wave Sea (vKind == 2)
+      if (vKind > 1.5 && vKind < 2.5) {
+        float wave = sin(vWorld.x * 2.2 + uTime * 1.6) * cos(vWorld.z * 2.2 - uTime * 1.2);
+        vec2 dots = fract(vWorld.xz * 4.5) - .5;
+        float ring = smoothstep(.28, .22, length(dots));
+        lit += vec3(.05, .28, .48) * ring * (.5 + .5 * wave);
+      }
+      lit *= mix(vec3(1.), vec3(1.04, 1.03, 1.01), uIndoor);
+      if (vKind > 5.5 && vKind < 6.5) lit = pow(vColor, vec3(2.2)) * 1.65;
+      lit = pow(max(lit, vec3(0.)), vec3(1. / 2.2));
+      // Studio Halftone Floor (vKind == 3)
+      if (vKind > 2.5 && vKind < 3.5) {
+        vec2 hd = fract(vWorld.xz * 3.2) - .5;
+        float d = smoothstep(.18, .12, length(hd));
+        lit = mix(vec3(.95, .945, .92), vec3(.84, .83, .80), d * .45);
+      }
+      float fog = smoothstep(38., 96., length(uEye - vWorld));
+      lit = mix(lit, vec3(.95, .945, .92), fog);
+      gl_FragColor = vec4(lit, 1.);
+    }
+  `;
+  const shadowFS = `
+    precision highp float;
+    void main() {
+      vec4 c = fract(gl_FragCoord.z * vec4(16777216., 65536., 256., 1.));
+      c -= c.xxyz * vec4(0., 1./256., 1./256., 1./256.);
+      gl_FragColor = c;
+    }
+  `;
+
+  function program(v, f) {
+    const compile = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+      return s;
+    };
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, v));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, f));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  const main = program(vs, fs), shadow = program(vs, shadowFS);
+  let meshes = [];
+  const texture = gl.createTexture(), framebuffer = gl.createFramebuffer();
+  const lightVP = multiply(ortho(-12, 12, -12, 12, 1, 48), lookAt([-11, 18, 12], [0, 2.5, 0]));
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1536, 1536, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+  for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  const depthBuffer = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, depthBuffer);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, 1536, 1536);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthBuffer);
+  const shadowReady = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.enable(gl.DEPTH_TEST);
+
+  function build() {
+    makeScene();
+    for (const data of [geometry, doors]) {
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      meshes.push({ buffer, count: data.length / 10 });
+    }
+    geometry = []; doors = [];
+    scenes.set('exterior', meshes);
+    return meshes.reduce((s, m) => s + m.count, 0);
+  }
+
+  function draw(p, vp, time, eye, door) {
+    gl.useProgram(p);
+    gl.uniformMatrix4fv(gl.getUniformLocation(p, 'uVP'), false, vp);
+    gl.uniformMatrix4fv(gl.getUniformLocation(p, 'uLightVP'), false, lightVP);
+    gl.uniform1f(gl.getUniformLocation(p, 'uTime'), time);
+    if (eye) gl.uniform3fv(gl.getUniformLocation(p, 'uEye'), eye);
+    gl.uniform1f(gl.getUniformLocation(p, 'uIndoor'), currentScene === 'exterior' ? 0 : 1);
+    for (let i = 0; i < meshes.length; i++) {
+      const m = meshes[i];
+      if (m.ceiling && (!firstPerson || p === shadow)) continue;
+      if (currentScene !== 'exterior' && !firstPerson && m.wall && dot(lastEye, m.wall) > 0) continue;
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.buffer);
+      for (const [name, size, offset] of [['aPosition', 3, 0], ['aNormal', 3, 12], ['aColor', 3, 24], ['aKind', 1, 36]]) {
+        const a = gl.getAttribLocation(p, name);
+        if (a >= 0) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, 40, offset); }
+      }
+      gl.uniformMatrix4fv(
+        gl.getUniformLocation(p, 'uModel'),
+        false,
+        currentScene === 'exterior' && i === 1
+          ? doorMatrix(door)
+          : (m.spin ? pivotMatrix(m.spin.pivot, time * m.spin.speed)
+            : (m.hinge ? pivotMatrix(m.hinge, opening.key === m.key ? opening.angle : 0) : identity))
+      );
+      gl.drawArrays(gl.TRIANGLES, 0, m.count);
+    }
+  }
+
+  let lastShadow = -1;
+  function render(t, eye, target, door = 0, center = 0) {
+    lastEye = eye;
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const cssW = r.width > 0 ? r.width : (innerWidth || 800);
+    const cssH = r.height > 0 ? r.height : (innerHeight || 600);
+    const w = Math.max(1, Math.round(cssW * dpr)), h = Math.max(1, Math.round(cssH * dpr));
+    if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; }
+    if (shadowReady && (t - lastShadow > .16 || lastShadow < 0)) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.viewport(0, 0, 1536, 1536);
+      gl.clearColor(1, 1, 1, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      draw(shadow, lightVP, t, null, door);
+      lastShadow = t;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(.95, .945, .92, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    const projection = perspective((currentScene === 'exterior' ? (innerWidth < 761 ? 37 : 34) : (firstPerson ? 72 : 38)) * Math.PI / 180, w / h);
+    projection[8] = currentScene === 'exterior' && innerWidth >= 761 ? .24 * (1 - center) : 0;
+    lastVP = multiply(projection, lookAt(eye, target));
+    draw(main, lastVP, t, eye, door);
+    drawSigns(lastVP);
+  }
+
+  const scenes = new Map();
+  let currentScene = 'exterior', firstPerson = false, lastVP = identity, lastEye = [10, 9, 12], opening = { key: '', angle: 0 }, parts = [], currentBuild = '';
+  function pivotMatrix(hinge, a) {
+    const c = Math.cos(a), ss = Math.sin(a), x = hinge[0], z = hinge[2];
+    return new Float32Array([c, 0, -ss, 0, 0, 1, 0, 0, ss, 0, c, 0, x - c * x - ss * z, 0, z + ss * x - c * z, 1]);
+  }
+  function begin(name) { parts = []; currentBuild = name; }
+  function part(meta, callback) { const previous = active; active = []; callback(); parts.push({ ...meta, data: active }); active = previous; }
+  function end() {
+    const entries = parts.map(p => {
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p.data), gl.STATIC_DRAW);
+      return { ...p, data: undefined, buffer, count: p.data.length / 10 };
+    });
+    scenes.set(currentBuild, entries);
+    return entries.reduce((s, m) => s + m.count, 0);
+  }
+  function place(x, y, z, a, callback) {
+    const start = active.length;
+    callback();
+    const c = Math.cos(a), ss = Math.sin(a);
+    for (let i = start; i < active.length; i += 10) {
+      const px = active[i], pz = active[i + 2], nx = active[i + 3], nz = active[i + 5];
+      active[i] = c * px + ss * pz + x;
+      active[i + 1] += y;
+      active[i + 2] = -ss * px + c * pz + z;
+      active[i + 3] = c * nx + ss * nz;
+      active[i + 5] = -ss * nx + c * nz;
+    }
+  }
+  function select(name) {
+    if (!scenes.has(name)) throw Error('Unknown room ' + name);
+    currentScene = name;
+    meshes = scenes.get(name);
+    lastShadow = -1;
+    opening = { key: '', angle: 0 };
+  }
+  function project(point, wall) {
+    if (!Array.isArray(point) || point.length < 3) return { x: 0, y: 0, visible: false };
+    const v = [point[0], point[1], point[2], 1], p = [0, 0, 0, 0];
+    for (let row = 0; row < 4; row++) for (let k = 0; k < 4; k++) p[row] += lastVP[k * 4 + row] * v[k];
+    const x = (p[0] / p[3] * .5 + .5) * innerWidth, y = (.5 - p[1] / p[3] * .5) * innerHeight;
+    return { x, y, visible: p[3] > 0 && x > 25 && x < innerWidth - 25 && y > 70 && y < innerHeight - 95 && (!wall || firstPerson || dot(lastEye, wall) <= 0) };
+  }
+
+  const signs = new Map(), artRegistry = new Map();
+  const signProgram = program(
+    'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uVP;varying vec2 vUV;void main(){vUV=aUV;gl_Position=uVP*vec4(aPosition,1.);}',
+    'precision mediump float;varying vec2 vUV;uniform sampler2D uText;void main(){vec4 c=texture2D(uText,vUV);if(c.a<.05)discard;gl_FragColor=c;}'
+  );
+  function uploadCanvasPlane(room, canvas2d, position, width, height, rotY, wall, artId = null) {
+    const tx = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas2d);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    const [x, y, z] = position, wx = width / 2, hy = height / 2, c = Math.cos(rotY), s = Math.sin(rotY);
+    const pt = (u, v) => [x + u * c, y + v, z - u * s];
+    const p0 = pt(-wx, -hy), p1 = pt(wx, -hy), p2 = pt(wx, hy), p3 = pt(-wx, hy);
+    const data = [...p0, 0, 0, ...p1, 1, 0, ...p2, 1, 1, ...p0, 0, 0, ...p2, 1, 1, ...p3, 0, 1];
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    if (!signs.has(room)) signs.set(room, []);
+    signs.get(room).push({ texture: tx, buffer, wall });
+    if (artId) artRegistry.set(artId, { texture: tx, cw: canvas2d.width, ch: canvas2d.height });
+  }
+  function updateArt(artId, source) {
+    const entry = artRegistry.get(artId);
+    if (!entry) return;
+    const c = document.createElement('canvas');
+    c.width = entry.cw; c.height = entry.ch;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#111111'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, c.width - 14, c.height - 14);
+    const pad = 20, aw = c.width - pad * 2, ah = c.height - pad * 2;
+    const scale = Math.min(aw / source.width, ah / source.height);
+    const dw = source.width * scale, dh = source.height * scale;
+    ctx.drawImage(source, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+    gl.bindTexture(gl.TEXTURE_2D, entry.texture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  }
+  function addSign(room, { text, position, width = 4.2, height = 1.2, rotY = 0, wall = [0, 0, -1], color = '#111111', fontSize = 86, bg = '#ffd600' }) {
+    const c = document.createElement('canvas');
+    c.width = 2048; c.height = 512;
+    const ctx = c.getContext('2d');
+    if (bg) {
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#111111'; ctx.lineWidth = 22; ctx.strokeRect(11, 11, c.width - 22, c.height - 22);
+    }
+    ctx.font = '900 ' + fontSize + 'px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
+    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const lines = text.split('\n');
+    lines.forEach((line, i) => ctx.fillText(line, 1024, 256 + (i - (lines.length - 1) / 2) * 120));
+    uploadCanvasPlane(room, c, position, width, height, rotY, wall);
+  }
+  function addArt(room, { id = null, draw: drawFn, position, width = 1.3, height = 1.8, rotY = 0, wall = [0, 0, -1], cw = 512, ch = 680 }) {
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    drawFn(c.getContext('2d'), cw, ch);
+    uploadCanvasPlane(room, c, position, width, height, rotY, wall, id);
+  }
+  function drawSigns(vp) {
+    for (const s of signs.get(currentScene) || []) {
+      if (!firstPerson && s.wall && dot(lastEye, s.wall) > 0) continue;
+      gl.useProgram(signProgram);
+      gl.uniformMatrix4fv(gl.getUniformLocation(signProgram, 'uVP'), false, vp);
+      gl.bindBuffer(gl.ARRAY_BUFFER, s.buffer);
+      const a = gl.getAttribLocation(signProgram, 'aPosition'), uv = gl.getAttribLocation(signProgram, 'aUV');
+      gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(uv); gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 20, 12);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, s.texture);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+  }
+
+  return {
+    build, render, gl, select, project, addSign, addArt, updateArt,
+    setMode: mode => { firstPerson = mode === 'panorama'; lastShadow = -1; },
+    open: (key, angle) => { opening = { key, angle }; },
+    kit: { begin, part, end, place, box, popBlock, sphere, rod, cylinder, tri, quad, arch, archFrame, popStair, rgb, rand, C }
+  };
+})();
+</script>
+
+<script>
+/* Procedural Pop-Art Canvas 2D Textures: Blotted-Line Shoes, Campbell's Soup Cans, Celebrity Silkscreens, Layered Late Portraits */
+window.PopArt = (() => {
+  function drawHalftoneFrame(ctx, w, h, bg = '#ffffff', border = '#111111') {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    // Subtle Ben-Day halftone dots
+    ctx.fillStyle = 'rgba(17,17,17,0.09)';
+    const step = Math.max(10, Math.round(w / 32));
+    for (let y = step / 2; y < h; y += step) {
+      for (let x = step / 2; x < w; x += step) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    const bw = Math.max(6, Math.round(w * 0.025));
+    ctx.strokeStyle = border;
+    ctx.lineWidth = bw;
+    ctx.strokeRect(bw / 2, bw / 2, w - bw, h - bw);
+  }
+
+  // 1950s Blotted-Line Shoe Illustration
+  function drawShoeMotif(ctx, cx, cy, scale, variant = 0) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 4.5;
+
+    if (variant === 0) {
+      // Stiletto High Heel with Pink/Yellow accents
+      ctx.fillStyle = '#ff1e7a';
+      ctx.beginPath();
+      ctx.moveTo(-72, 18);
+      ctx.quadraticCurveTo(-20, 22, 10, -24);
+      ctx.lineTo(44, -24);
+      ctx.quadraticCurveTo(36, 36, 76, 38);
+      ctx.quadraticCurveTo(25, 45, -18, 12);
+      ctx.lineTo(-42, 46);
+      ctx.lineTo(-50, 46);
+      ctx.lineTo(-36, 10);
+      ctx.quadraticCurveTo(-58, 22, -72, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Decorative polka dots
+      ctx.fillStyle = '#ffd600';
+      for (const [dx, dy] of [[-18, 6], [8, 14], [32, 24]]) {
+        ctx.beginPath(); ctx.arc(dx, dy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    } else if (variant === 1) {
+      // Ribbon Bow Ballet Flat
+      ctx.fillStyle = '#ffd600';
+      ctx.beginPath();
+      ctx.moveTo(-70, 12);
+      ctx.quadraticCurveTo(-10, 32, 74, 24);
+      ctx.quadraticCurveTo(66, 44, -64, 38);
+      ctx.quadraticCurveTo(-76, 26, -70, 12);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Magenta Bow
+      ctx.fillStyle = '#ff1e7a';
+      ctx.beginPath();
+      ctx.ellipse(26, 8, 14, 7, -.35, 0, Math.PI * 2);
+      ctx.ellipse(46, 12, 14, 7, .35, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else {
+      // Mod Ankle Boot
+      ctx.fillStyle = '#0070ff';
+      ctx.beginPath();
+      ctx.moveTo(-48, -42);
+      ctx.lineTo(4, -42);
+      ctx.lineTo(14, 14);
+      ctx.quadraticCurveTo(54, 16, 68, 36);
+      ctx.lineTo(-52, 36);
+      ctx.lineTo(-52, 46);
+      ctx.lineTo(-32, 46);
+      ctx.lineTo(-32, 36);
+      ctx.lineTo(-48, 36);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      for (const by of [-24, -8, 8]) {
+        ctx.beginPath(); ctx.arc(-18, by, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Campbell's-Style Pop Soup Can
+  function drawSoupCan(ctx, w, h, flavor = 'TOMATO') {
+    ctx.clearRect(0, 0, w, h);
+    const padX = w * 0.14, padY = h * 0.08;
+    const cw = w - padX * 2, ch = h - padY * 2;
+    const midY = padY + ch * 0.5;
+
+    // Top half: Magenta Red
+    ctx.fillStyle = '#ff1e7a';
+    ctx.fillRect(padX, padY, cw, ch * 0.5);
+    // Bottom half: Crisp White
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(padX, midY, cw, ch * 0.5);
+
+    // Thick black outline
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = Math.max(3, w * 0.032);
+    ctx.strokeRect(padX, padY, cw, ch);
+
+    // Metallic Yellow Rims
+    ctx.fillStyle = '#ffd600';
+    ctx.fillRect(padX - 3, padY - 4, cw + 6, ch * 0.08);
+    ctx.strokeRect(padX - 3, padY - 4, cw + 6, ch * 0.08);
+    ctx.fillRect(padX - 3, padY + ch - ch * 0.05, cw + 6, ch * 0.08);
+    ctx.strokeRect(padX - 3, padY + ch - ch * 0.05, cw + 6, ch * 0.08);
+
+    // Center Gold Medallion
+    ctx.fillStyle = '#ffd600';
+    ctx.beginPath();
+    ctx.arc(w / 2, midY, cw * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Typography
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `900 ${Math.max(10, Math.round(w * 0.15))}px Georgia,serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText("POP'S", w / 2, padY + ch * 0.28);
+
+    ctx.fillStyle = '#111111';
+    ctx.font = `900 ${Math.max(9, Math.round(w * 0.11))}px Arial,sans-serif`;
+    ctx.fillText(flavor, w / 2, padY + ch * 0.74);
+    ctx.fillStyle = '#0070ff';
+    ctx.fillText('SOUP', w / 2, padY + ch * 0.89);
+  }
+
+  // Multi-Layer Silkscreen Portrait (Strict Layer Separation: 1. Background, 2. Hair/Shadow, 3. Face/Skin, 4. Accent Lips/Eyes/Collar, 5. Black Ink Line-Art)
+  function drawLayeredPortrait(ctx, w, h, palette) {
+    const {
+      bg = '#ff1e7a',
+      hair = '#ffd600',
+      skin = '#ffe3eb',
+      accent = '#0070ff',
+      lips = '#ff1e7a',
+      shadow = '#111111'
+    } = palette;
+
+    // Layer 1: Background Color Plate + Halftone Dots
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(17,17,17,0.12)';
+    const step = Math.max(8, Math.round(w / 28));
+    for (let y = step / 2; y < h; y += step) {
+      for (let x = step / 2; x < w; x += step) {
+        ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    const cx = w * 0.5, cy = h * 0.52;
+    const s = Math.min(w, h) / 300;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+
+    // Layer 2: Hair Mass & Neck Shadow Plate
+    ctx.fillStyle = hair;
+    ctx.beginPath();
+    ctx.moveTo(-88, 35);
+    ctx.bezierCurveTo(-112, -35, -86, -118, 0, -118);
+    ctx.bezierCurveTo(86, -118, 112, -35, 88, 35);
+    ctx.quadraticCurveTo(68, 65, 48, 52);
+    ctx.lineTo(-48, 52);
+    ctx.quadraticCurveTo(-68, 65, -88, 35);
+    ctx.closePath();
+    ctx.fill();
+
+    // Collar / Shoulders Accent Plate
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.moveTo(-78, 145);
+    ctx.quadraticCurveTo(-65, 92, -26, 86);
+    ctx.lineTo(26, 86);
+    ctx.quadraticCurveTo(65, 92, 78, 145);
+    ctx.closePath();
+    ctx.fill();
+
+    // Layer 3: Face & Neck Skin Plate
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.moveTo(-24, 52);
+    ctx.lineTo(-24, 96);
+    ctx.quadraticCurveTo(0, 112, 24, 96);
+    ctx.lineTo(24, 52);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-54, -36);
+    ctx.bezierCurveTo(-58, 22, -34, 68, 0, 72);
+    ctx.bezierCurveTo(34, 68, 58, 22, 54, -36);
+    ctx.bezierCurveTo(44, -68, -44, -68, -54, -36);
+    ctx.closePath();
+    ctx.fill();
+
+    // Layer 4: Eyeshadow, Sunglasses/Eyes & Lips Plate
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.ellipse(-24, -12, 16, 9, -.08, 0, Math.PI * 2);
+    ctx.ellipse(24, -12, 16, 9, .08, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = lips;
+    ctx.beginPath();
+    ctx.moveTo(-20, 34);
+    ctx.quadraticCurveTo(-8, 26, 0, 30);
+    ctx.quadraticCurveTo(8, 26, 20, 34);
+    ctx.quadraticCurveTo(10, 48, 0, 48);
+    ctx.quadraticCurveTo(-10, 48, -20, 34);
+    ctx.closePath();
+    ctx.fill();
+
+    // Layer 5: Crisp Silkscreen Black Ink Line-Art & Graphic Shadows
+    ctx.strokeStyle = shadow;
+    ctx.fillStyle = shadow;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // Hair contour & waves
+    ctx.beginPath();
+    ctx.moveTo(-88, 35);
+    ctx.bezierCurveTo(-112, -35, -86, -118, 0, -118);
+    ctx.bezierCurveTo(86, -118, 112, -35, 88, 35);
+    ctx.stroke();
+
+    // Face outline
+    ctx.beginPath();
+    ctx.moveTo(-54, -34);
+    ctx.bezierCurveTo(-58, 22, -34, 68, 0, 72);
+    ctx.bezierCurveTo(34, 68, 58, 22, 54, -34);
+    ctx.stroke();
+
+    // Bold Pop Brows & Eyes
+    ctx.beginPath();
+    ctx.moveTo(-40, -25); ctx.quadraticCurveTo(-24, -34, -10, -23);
+    ctx.moveTo(10, -23); ctx.quadraticCurveTo(24, -34, 40, -25);
+    ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(-24, -12, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(24, -12, 6, 0, Math.PI * 2); ctx.fill();
+
+    // Nose & Beauty Mark
+    ctx.beginPath();
+    ctx.moveTo(0, -14); ctx.lineTo(-5, 12); ctx.lineTo(5, 14);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(-28, 22, 3.2, 0, Math.PI * 2); ctx.fill();
+
+    // Lips line & Neck shadow
+    ctx.beginPath();
+    ctx.moveTo(-20, 34);
+    ctx.quadraticCurveTo(-8, 26, 0, 30);
+    ctx.quadraticCurveTo(8, 26, 20, 34);
+    ctx.quadraticCurveTo(10, 48, 0, 48);
+    ctx.quadraticCurveTo(-10, 48, -20, 34);
+    ctx.moveTo(-18, 35); ctx.lineTo(18, 35);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-24, 64); ctx.lineTo(-24, 96);
+    ctx.moveTo(24, 64); ctx.lineTo(24, 96);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Outer thick black silkscreen border
+    const bw = Math.max(6, Math.round(w * 0.026));
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = bw;
+    ctx.strokeRect(bw / 2, bw / 2, w - bw, h - bw);
+  }
+
+  return { drawHalftoneFrame, drawShoeMotif, drawSoupCan, drawLayeredPortrait };
+})();
+</script>
+
+<script>
+/* 6 Pop-Art Exhibition Rooms: 0. Entrance, 1. 1950s Illustration, 2. 1960-62 Commodity, 3. 1962-67 Celebrity Wall, 4. 1968-80s Late Portraits, 5. Epilogue */
+window.Rooms = (() => {
+  'use strict';
+  const k = Garden.kit;
+  const { box, popBlock, sphere, rod, cylinder, arch, archFrame, part, place, rgb } = k;
+  const P = {
+    wall:    rgb('#ffffff'),
+    off:     rgb('#f3f2ed'),
+    black:   rgb('#111111'),
+    magenta: rgb('#ff1e7a'),
+    yellow:  rgb('#ffd600'),
+    blue:    rgb('#0070ff'),
+    cyan:    rgb('#18b6ff'),
+    silver:  rgb('#c9ccd1'),
+    white:   rgb('#ffffff')
+  };
+
+  const configs = {
+    entrance:     { title: '入口序厅 · 沃霍尔与波普艺术', subtitle: '安迪·沃霍尔生平与波普艺术宣言', doors: [], objects: [] },
+    illustration: { title: '第一阶段 · 商业插画室 (1950年代)', subtitle: '墨渍线技法与时尚鞋履拼贴', doors: [], objects: [] },
+    commodity:    { title: '第二阶段 · 商品艺术展厅 (1960—1962年)', subtitle: '金宝汤罐头与批量消费符号', doors: [], objects: [] },
+    celebrity:    { title: '第三阶段 · 明星图像墙 (1962—1967年)', subtitle: '丝网印刷重复矩阵与大众偶像', doors: [], objects: [] },
+    portrait:     { title: '第四阶段 · 晚期肖像室 (1968—1980年代)', subtitle: '高饱和撞色与分层色彩实验', doors: [], objects: [] },
+    epilogue:     { title: '尾厅 · 总结与互动问答', subtitle: '波普艺术史回顾与互动问答', doors: [], objects: [] }
+  };
+
+  function popPedestal(x, y, z, w = 1.3, h = .95, d = 1.0, col = P.yellow) {
+    popBlock(x, y + h / 2, z, w, h, d, col, 1, .04);
+    popBlock(x, y + h + .04, z, w + .08, .08, d + .08, P.black, 0, .02);
+  }
+
+  function roomDoor(room, o, origin, angle, normal) {
+    const point = (u, y, z = .1) => [origin[0] + Math.cos(angle) * u + Math.sin(angle) * z, y, origin[2] - Math.sin(angle) * u + Math.cos(angle) * z];
+    const key = room + '-' + o.to;
+    const hinge = point(o.u - o.w / 2 + .07, 0, .1);
+    part({ key, wall: normal, hinge }, () => place(...origin, angle, () => {
+      arch(o.u, .13, .1, o.w - .13, o.h - .05, P.magenta);
+      archFrame(o.u, .18, .125, o.w - .3, o.h - .19, P.black, false, .035);
+      box(o.u, 1.35, .15, o.w * .68, .12, .03, P.yellow);
+      sphere(o.u + o.w * .3, 1.21, .22, .05, .05, .05, P.yellow);
+    }));
+    configs[room].doors.push({ key, to: o.to, label: o.label, point: point(o.u, 2.9, .23), center: point(o.u, 1.5, .4), wall: normal });
+  }
+
+  function wall(room, length, origin, angle, normal, openings, wallColor = P.wall) {
+    const safeOpenings = Array.isArray(openings) ? openings : [];
+    part({ wall: normal }, () => place(...origin, angle, () => {
+      let last = -length / 2;
+      for (const o of [...safeOpenings].sort((a, b) => a.u - b.u)) {
+        const left = o.u - o.w / 2, right = o.u + o.w / 2;
+        if (left > last) box((last + left) / 2, 1.94, 0, left - last, 3.75, .16, wallColor, 1);
+        if (o.y > .14) box(o.u, o.y / 2 + .05, 0, o.w, o.y - .1, .16, wallColor, 1);
+        const r = o.w / 2, cy = o.y + o.h - r;
+        for (let i = 0; i < 30; i++) {
+          const xx = -r + (i + .5) * o.w / 30, bottom = cy + Math.sqrt(Math.max(0, r * r - xx * xx));
+          box(o.u + xx, (bottom + 3.82) / 2, 0, o.w / 30 + .003, 3.82 - bottom, .16, wallColor, 1);
+        }
+        archFrame(o.u, o.y, .105, o.w, o.h, P.black, false, .09);
+        if (o.type === 'window') {
+          for (const u of [o.u - o.w * .2, o.u, o.u + o.w * .2]) rod([u, o.y, .16], [u, o.y + o.h - .18, .16], .03, P.black);
+          rod([left + .08, cy + .06, .16], [right - .08, cy + .06, .16], .03, P.black);
+          box(o.u, o.y - .025, .14, o.w + .24, .1, .35, P.yellow);
+        }
+        last = right;
+      }
+      if (last < length / 2) box((last + length / 2) / 2, 1.94, 0, length / 2 - last, 3.75, .16, wallColor, 1);
+      // Thick Pop-Art black baseboards & crown trim
+      box(0, .19, .1, length, .20, .10, P.black);
+      box(0, 3.73, .09, length, .14, .12, P.black);
+    }));
+    for (const o of safeOpenings) if (o.type === 'door') roomDoor(room, o, origin, angle, normal);
+  }
+
+  function shell(room, accent = P.yellow) {
+    part({ ceiling: true }, () => {
+      box(0, 3.86, 0, 10.12, .13, 8.12, P.white);
+      for (let x = -4.5; x <= 4.5; x += 1.5) box(x, 3.74, 0, .10, .12, 8, P.black);
+    });
+    part({}, () => {
+      box(0, -.04, 0, 10.3, .28, 8.3, P.black);
+      box(0, -.35, 0, 80, .04, 80, rgb('#f3f2ed'), 3);
+      // Bold Pop-Art Checkerboard Gallery Floor
+      for (let col = -5; col < 5; col++) {
+        for (let row = 0; row < 16; row++) {
+          const isDark = (col + row) % 2 === 0;
+          box(col + .5, .145, -3.75 + row * .5, .98, .016, .49, isDark ? P.off : P.white, 1);
+        }
+      }
+      // Corner bold pillars
+      for (const x of [-4.85, 4.85]) for (const z of [-3.85, 3.85]) box(x, 1.9, z, .22, 3.75, .22, accent);
+    });
+
+    // Exterior view through gallery windows
+    part({ wall: [0, 0, -1] }, () => {
+      box(0, -.16, -7.2, 18, .12, 6, P.blue, 2);
+      popBlock(-3.5, 1.2, -5.6, 1.6, 2.4, 1.6, P.yellow, 1);
+      popBlock(3.5, 1.4, -5.6, 1.6, 2.8, 1.6, P.magenta, 1);
+    });
+
+    const door = (to, label, u) => ({ type: 'door', to, label, u, y: .13, w: 1.43, h: 2.78 });
+    const win = (u, w = 2.2, y = .55, h = 2.8) => ({ type: 'window', u, w, y, h });
+    let back, left, right, front;
+
+    // 6-Room Linear + Cross-Linked Pop Exhibition Flow
+    if (room === 'entrance') {
+      back = [win(-3.3, 2.0), door('illustration', '1. 商业插画室 (1950s)', 0), win(3.3, 2.0)];
+      left = [door('epilogue', '5. 尾厅 · 总结与问答', 0)];
+      right = [door('illustration', '1. 商业插画室', 0)];
+      front = [win(-3.1, 2.2), door('exterior', '返回波普岛屿外景', 0), win(3.1, 2.2)];
+    } else if (room === 'illustration') {
+      back = [win(-3.3, 2.0), door('commodity', '2. 商品艺术展厅 (1960–62)', 0), win(3.3, 2.0)];
+      left = [door('entrance', '0. 入口序厅', 0)];
+      right = [win(0, 3.6)];
+      front = [win(-3.1, 2.2), door('entrance', '返回入口序厅', 0), win(3.1, 2.2)];
+    } else if (room === 'commodity') {
+      back = [win(-3.3, 2.0), door('celebrity', '3. 明星图像墙 (1962–67)', 0), win(3.3, 2.0)];
+      left = [door('illustration', '1. 商业插画室', 0)];
+      right = [win(0, 3.6)];
+      front = [win(-3.1, 2.2), door('illustration', '返回商业插画室', 0), win(3.1, 2.2)];
+    } else if (room === 'celebrity') {
+      back = [win(-3.5, 1.8), win(3.5, 1.8)];
+      left = [door('commodity', '2. 商品艺术展厅', 0)];
+      right = [door('portrait', '4. 晚期肖像室 (1968–80s)', 0)];
+      front = [win(-3.1, 2.2), door('commodity', '返回商品艺术展厅', 0), win(3.1, 2.2)];
+    } else if (room === 'portrait') {
+      back = [win(-3.3, 2.0), door('epilogue', '5. 尾厅 · 总结与问答', 0), win(3.3, 2.0)];
+      left = [door('celebrity', '3. 明星图像墙', 0)];
+      right = [win(0, 3.6)];
+      front = [win(-3.1, 2.2), door('celebrity', '返回明星图像墙', 0), win(3.1, 2.2)];
+    } else {
+      back = [win(-3.3, 2.2), win(3.3, 2.2)];
+      left = [door('portrait', '4. 晚期肖像室', 0)];
+      right = [door('entrance', '0. 入口序厅', 0)];
+      front = [win(-3.1, 2.2), door('portrait', '返回晚期肖像室', 0), win(3.1, 2.2)];
+    }
+
+    wall(room, 10, [0, 0, -4], 0, [0, 0, -1], back);
+    wall(room, 8, [-5, 0, 0], Math.PI / 2, [-1, 0, 0], left);
+    wall(room, 8, [5, 0, 0], -Math.PI / 2, [1, 0, 0], right);
+    wall(room, 10, [0, 0, 4], Math.PI, [0, 0, 1], front);
+  }
+
+  // 0. 入口序厅
+  function entrance() {
+    part({}, () => {
+      popPedestal(-2.3, .13, -2.2, 1.2, .95, 1.0, P.yellow);
+      sphere(-2.3, 1.55, -2.2, .32, .38, .32, P.magenta, 1, 12, 8);
+      popBlock(-2.3, 1.95, -2.2, .75, .16, .55, P.white, 1);
+
+      popPedestal(2.3, .13, -2.2, 1.2, .95, 1.0, P.blue);
+      popBlock(2.3, 1.55, -2.2, .75, .85, .55, P.yellow, 1);
+    });
+    Garden.addSign('entrance', {
+      text: '安迪·沃霍尔：重复的波普世界',
+      position: [0, 3.32, -3.78], width: 4.5, height: .85, color: '#111111', fontSize: 100, bg: '#ffd600'
+    });
+    Garden.addArt('entrance', {
+      id: 'wall_entrance',
+      draw: (ctx, w, h) => {
+        PopArt.drawLayeredPortrait(ctx, w, h, { bg: '#ffd600', hair: '#ffffff', skin: '#ffe3eb', accent: '#0070ff', lips: '#ff1e7a', shadow: '#111111' });
+      },
+      position: [2.3, 2.35, -3.78], width: 1.25, height: 1.55, cw: 420, ch: 520
+    });
+    configs.entrance.objects = [
+      { label: '沃霍尔生平年表 (1928—1987)', point: [-2.3, 2.25, -2.2], center: [-2.3, 1.4, -2.2], action: 'warhol_bio' },
+      { label: '什么是波普艺术 (Pop Art)', point: [2.3, 2.15, -2.2], center: [2.3, 1.4, -2.2], action: 'pop_manifesto' },
+      { label: '自定义展墙 · 上传图片', point: [2.3, 2.4, -3.7], center: [2.3, 2.35, -3.7], action: 'upload:wall_entrance' }
+    ];
+  }
+
+  // 1. 第一阶段：商业插画室，1950年代
+  function illustration() {
+    part({}, () => {
+      // Drafting Table in Center
+      popBlock(0, .52, -.4, 2.5, .82, 1.3, P.yellow, 1, .05);
+      popBlock(0, .98, -.4, 2.7, .08, 1.45, P.white, 1, .03);
+      // Giant Ink Bottle & Pen on Table
+      cylinder(-.8, 1.28, -.4, .22, .48, P.black, 14);
+      rod([-.75, 1.45, -.4], [-.25, 1.98, -.25], .03, P.magenta, 8, .01);
+      // Shoe Display Pedestals
+      popPedestal(-2.6, .13, -1.8, 1.1, .9, .9, P.magenta);
+      popBlock(-2.6, 1.25, -1.8, .65, .35, .32, P.yellow, 1);
+    });
+    Garden.addSign('illustration', {
+      text: '第一阶段 · 商业插画室 (1950s)',
+      position: [0, 3.32, -3.78], width: 4.5, height: .85, color: '#111111', fontSize: 100, bg: '#ffd600'
+    });
+    // Left wall: Live synced Collage Canvas
+    Garden.addArt('illustration', {
+      id: 'wall_collage',
+      draw: (ctx, w, h) => {
+        PopArt.drawHalftoneFrame(ctx, w, h, '#ffffff');
+        PopArt.drawShoeMotif(ctx, w * .5, h * .46, 1.45, 0);
+        ctx.fillStyle = '#111111'; ctx.font = '900 34px Arial,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('A LA MODE · 1955', w / 2, h * .82);
+      },
+      position: [-2.15, 2.25, -3.78], width: 1.45, height: 1.15, cw: 540, ch: 360
+    });
+    // Right wall: User upload slot
+    Garden.addArt('illustration', {
+      id: 'wall_illustration_user',
+      draw: (ctx, w, h) => {
+        PopArt.drawHalftoneFrame(ctx, w, h, '#ffd600');
+        PopArt.drawShoeMotif(ctx, w * .5, h * .46, 1.35, 1);
+        ctx.fillStyle = '#111111'; ctx.font = '900 28px "PingFang SC",sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('支持上传自备作品', w / 2, h * .82);
+      },
+      position: [2.15, 2.25, -3.78], width: 1.45, height: 1.15, cw: 540, ch: 360
+    });
+    configs.illustration.objects = [
+      { label: '互动一 · 打开商业插画拼贴台', point: [0, 1.55, -.4], center: [0, 1.0, -.4], action: 'open_collage' },
+      { label: '墨渍线技法 (Blotted Line) 介绍', point: [-2.6, 1.65, -1.8], center: [-2.6, 1.2, -1.8], action: 'blotted_info' },
+      { label: '上传作品 · 商业插画墙', point: [2.15, 2.3, -3.7], center: [2.15, 2.25, -3.7], action: 'upload:wall_illustration_user' }
+    ];
+  }
+
+  // 2. 第二阶段：商品艺术展厅，1960—1962年
+  function commodity() {
+    part({}, () => {
+      // Supermarket Shelf Display
+      popBlock(0, .55, -.4, 2.6, .88, 1.2, P.blue, 1, .05);
+      // 3D Soup Cans on Pedestal
+      for (let i = 0; i < 4; i++) {
+        const sx = -.85 + i * .56;
+        cylinder(sx, 1.36, -.4, .18, .62, P.magenta, 16);
+        cylinder(sx, 1.22, -.4, .186, .28, P.white, 16);
+        cylinder(sx, 1.68, -.4, .19, .05, P.yellow, 16);
+      }
+    });
+    Garden.addSign('commodity', {
+      text: '第二阶段 · 商品艺术展厅 (1960—1962)',
+      position: [0, 3.32, -3.78], width: 4.7, height: .85, color: '#ffffff', fontSize: 96, bg: '#0070ff'
+    });
+    // Left wall: Live Soup Can Grid Wall Art
+    Garden.addArt('commodity', {
+      id: 'wall_soup',
+      draw: (ctx, w, h) => {
+        PopArt.drawHalftoneFrame(ctx, w, h, '#ffffff');
+        PopArt.drawSoupCan(ctx, w, h, 'TOMATO');
+      },
+      position: [-2.15, 2.25, -3.78], width: 1.4, height: 1.4, cw: 480, ch: 480
+    });
+    // Right wall: User upload slot
+    Garden.addArt('commodity', {
+      id: 'wall_commodity_user',
+      draw: (ctx, w, h) => {
+        PopArt.drawHalftoneFrame(ctx, w, h, '#0070ff');
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 32px "PingFang SC",sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('商品符号展位', w / 2, h * .45);
+        ctx.font = '700 24px "PingFang SC",sans-serif';
+        ctx.fillText('点击上传图片', w / 2, h * .58);
+      },
+      position: [2.15, 2.25, -3.78], width: 1.4, height: 1.4, cw: 480, ch: 480
+    });
+    configs.commodity.objects = [
+      { label: '互动二 · 点击汤罐生成网格副本 (最多16个)', point: [0, 1.95, -.4], center: [0, 1.25, -.4], action: 'open_soup' },
+      { label: '上传作品 · 商品艺术墙', point: [2.15, 2.3, -3.7], center: [2.15, 2.25, -3.7], action: 'upload:wall_commodity_user' }
+    ];
+  }
+
+  // 3. 第三阶段：明星图像墙，1962—1967年 (5x2 Iconic Marilyn Grid on Back Wall)
+  function celebrity() {
+    part({}, () => {
+      popPedestal(0, .13, .6, 2.4, .75, .9, P.magenta);
+    });
+    Garden.addSign('celebrity', {
+      text: '第三阶段 · 明星图像墙 (1962—1967)',
+      position: [0, 3.38, -3.78], width: 4.7, height: .82, color: '#ffffff', fontSize: 96, bg: '#ff1e7a'
+    });
+    // 5x2 Grid of Preset Silkscreen Portraits on Back Wall (matching reference layout)
+    const ways = [
+      { bg: '#ff1e7a', hair: '#ffe6a3', skin: '#ff491e', accent: '#2644c4', lips: '#ffd600', shadow: '#111111' },
+      { bg: '#8cd3c5', hair: '#ffd600', skin: '#d898b8', accent: '#56d1b8', lips: '#c41e24', shadow: '#1c2430' },
+      { bg: '#c92e4b', hair: '#5e3528', skin: '#785a26', accent: '#ff2e88', lips: '#4a1c24', shadow: '#111111' },
+      { bg: '#007096', hair: '#74d1b0', skin: '#ff2478', accent: '#ffffff', lips: '#ffd600', shadow: '#141c24' },
+      { bg: '#45a866', hair: '#ffd600', skin: '#147a44', accent: '#ff3b1f', lips: '#ff1e7a', shadow: '#a8201a' },
+      { bg: '#8c7a74', hair: '#8c7852', skin: '#b5a298', accent: '#c96c38', lips: '#e62e8a', shadow: '#264470' },
+      { bg: '#0070b8', hair: '#ff6e14', skin: '#d698b0', accent: '#0088cc', lips: '#78c4d4', shadow: '#445464' },
+      { bg: '#e398b4', hair: '#ffbe00', skin: '#4eb8c9', accent: '#ff1e7a', lips: '#d4241c', shadow: '#3a8828' },
+      { bg: '#161616', hair: '#4a4a4a', skin: '#6e6e6e', accent: '#2c2c2c', lips: '#3c3c3c', shadow: '#0a0a0a' },
+      { bg: '#ff1e7a', hair: '#f2e644', skin: '#f29888', accent: '#ff2e88', lips: '#c91e24', shadow: '#111111' }
+    ];
+    for (let i = 0; i < 10; i++) {
+      const col = i % 5, row = Math.floor(i / 5);
+      const px = -2.2 + col * 1.1, py = 2.42 - row * 1.02;
+      Garden.addArt('celebrity', {
+        draw: (ctx, w, h) => PopArt.drawLayeredPortrait(ctx, w, h, ways[i]),
+        position: [px, py, -3.78], width: .92, height: .92, cw: 300, ch: 300
+      });
+    }
+    // User upload frame on right side of back wall
+    Garden.addArt('celebrity', {
+      id: 'wall_celebrity_user',
+      draw: (ctx, w, h) => {
+        PopArt.drawHalftoneFrame(ctx, w, h, '#ffd600');
+        ctx.fillStyle = '#111111'; ctx.font = '900 28px "PingFang SC",sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('观众波普展位', w / 2, h * .45);
+        ctx.font = '700 22px "PingFang SC",sans-serif';
+        ctx.fillText('点击上传图片', w / 2, h * .58);
+      },
+      position: [3.65, 1.95, -3.78], width: 1.05, height: 1.3, cw: 360, ch: 440
+    });
+    configs.celebrity.objects = [
+      { label: '互动三 · 点击浏览与放大明星肖像', point: [0, 1.35, .6], center: [0, 1.9, -3.7], action: 'open_celeb' },
+      { label: '上传作品 · 明星墙展位', point: [3.65, 2.0, -3.7], center: [3.65, 1.95, -3.7], action: 'upload:wall_celebrity_user' }
+    ];
+  }
+
+  // 4. 第四阶段：晚期肖像室，1968—1980年代
+  function portrait() {
+    part({}, () => {
+      // Easel & Palette Console
+      popBlock(0, .52, -.5, 2.2, .82, 1.1, P.magenta, 1, .05);
+      popBlock(-.6, 1.02, -.5, .5, .1, .4, P.yellow, 1);
+      popBlock(0, 1.02, -.5, .5, .1, .4, P.blue, 1);
+      popBlock(.6, 1.02, -.5, .5, .1, .4, P.white, 1);
+    });
+    Garden.addSign('portrait', {
+      text: '第四阶段 · 晚期肖像室 (1968—1980s)',
+      position: [0, 3.32, -3.78], width: 4.7, height: .85, color: '#111111', fontSize: 96, bg: '#ffd600'
+    });
+    // Left wall: Live Layered Portrait Canvas
+    Garden.addArt('portrait', {
+      id: 'wall_late_portrait',
+      draw: (ctx, w, h) => PopArt.drawLayeredPortrait(ctx, w, h, {
+        bg: '#ff1e7a', hair: '#ffd600', skin: '#ffe3eb', accent: '#0070ff', lips: '#ff1e7a', shadow: '#111111'
+      }),
+      position: [-1.45, 2.05, -3.78], width: 1.35, height: 1.5, cw: 340, ch: 360
+    });
+    // Right wall: User upload slot
+    Garden.addArt('portrait', {
+      id: 'wall_portrait_user',
+      draw: (ctx, w, h) => {
+        PopArt.drawHalftoneFrame(ctx, w, h, '#0070ff');
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 28px "PingFang SC",sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('委托肖像展位', w / 2, h * .45);
+        ctx.font = '700 22px "PingFang SC",sans-serif';
+        ctx.fillText('点击上传图片', w / 2, h * .58);
+      },
+      position: [1.45, 2.05, -3.78], width: 1.35, height: 1.5, cw: 340, ch: 360
+    });
+    configs.portrait.objects = [
+      { label: '互动四 · 分层肖像配色实验台', point: [0, 1.45, -.5], center: [0, 1.0, -.5], action: 'open_portrait' },
+      { label: '上传作品 · 晚期肖像墙', point: [1.45, 2.1, -3.7], center: [1.45, 2.05, -3.7], action: 'upload:wall_portrait_user' }
+    ];
+  }
+
+  // 5. 尾厅：总结与互动问答
+  function epilogue() {
+    part({}, () => {
+      cylinder(0, .55, 0, 1.25, .12, P.yellow, 24);
+      cylinder(0, .28, 0, .32, .5, P.black, 14);
+      for (const a of [0, 1.57, 3.14, 4.71]) cylinder(Math.cos(a) * 1.6, .32, Math.sin(a) * 1.6, .28, .44, P.blue, 14);
+      popBlock(-2.4, 1.35, -2.5, 1.2, 2.2, .35, P.magenta, 1);
+      popBlock(2.4, 1.35, -2.5, 1.2, 2.2, .35, P.blue, 1);
+    });
+    Garden.addSign('epilogue', {
+      text: '尾厅 · 重复的波普世界总结与问答',
+      position: [0, 3.32, -3.78], width: 4.7, height: .85, color: '#ffffff', fontSize: 94, bg: '#111111'
+    });
+    configs.epilogue.objects = [
+      { label: '打开 · 4道艺术史互动问答', point: [0, 1.25, 0], center: [0, .7, 0], action: 'open_quiz' },
+      { label: '策展总结 · 重复的哲学', point: [-2.4, 2.55, -2.5], center: [-2.4, 1.4, -2.5], action: 'summary_info' }
+    ];
+  }
+
+  function build() {
+    let count = 0;
+    const accents = { entrance: P.yellow, illustration: P.yellow, commodity: P.blue, celebrity: P.magenta, portrait: P.blue, epilogue: P.magenta };
+    const roomBuilders = { entrance, illustration, commodity, celebrity, portrait, epilogue };
+    for (const room of Object.keys(roomBuilders)) {
+      configs[room].doors = [];
+      configs[room].objects = [];
+      k.begin(room);
+      shell(room, accents[room] || P.yellow);
+      roomBuilders[room]();
+      count += k.end();
+    }
+    Garden.select('exterior');
+    return count;
+  }
+
+  return { build, configs };
+})();
+</script>
+
+<script>
+/* Floor-Level Navigation & Collision Footprints for All 6 Pop-Art Exhibition Spaces */
+window.Walk = (() => {
+  const starts = {
+    entrance:     [0, 1.62, 2.7],
+    illustration: [0, 1.62, 2.7],
+    commodity:    [0, 1.62, 2.7],
+    celebrity:    [0, 1.62, 2.7],
+    portrait:     [0, 1.62, 2.7],
+    epilogue:     [0, 1.62, 2.7]
+  };
+  const positions = {}, held = new Set();
+  let current = 'entrance', enabled = false;
+
+  const solids = {
+    entrance:     [[-2.3, -2.2, 1.3, 1.1, 0], [2.3, -2.2, 1.3, 1.1, 0]],
+    illustration: [[0, -.4, 2.8, 1.5, 0], [-2.6, -1.8, 1.2, 1.0, 0]],
+    commodity:    [[0, -.4, 2.7, 1.3, 0]],
+    celebrity:    [[0, .6, 2.5, 1.0, 0]],
+    portrait:     [[0, -.5, 2.3, 1.2, 0]],
+    epilogue:     [[0, 0, 2.5, 2.5, 0], [-2.4, -2.5, 1.3, .5, 0], [2.4, -2.5, 1.3, .5, 0]]
+  };
+
+  function blocked(x, z) {
+    const radius = .22;
+    if (Math.abs(x) > 4.55 || Math.abs(z) > 3.6) return true;
+    const roomSolids = solids[current] || [];
+    for (const [cx, cz, w, d, a] of roomSolids) {
+      const dx = x - cx, dz = z - cz;
+      const lx = Math.cos(a) * dx - Math.sin(a) * dz;
+      const lz = Math.sin(a) * dx + Math.cos(a) * dz;
+      const qx = Math.max(Math.abs(lx) - w / 2, 0), qz = Math.max(Math.abs(lz) - d / 2, 0);
+      if (qx * qx + qz * qz < radius * radius) return true;
+    }
+    return false;
+  }
+
+  function eye() {
+    const fallback = starts[current] || [0, 1.62, 2.7];
+    return [...(positions[current] ||= fallback.slice())];
+  }
+  function clear() { held.clear(); document.querySelectorAll('[data-walk]').forEach(b => b.classList.remove('pressed')); }
+  function setRoom(room) {
+    clear();
+    current = starts[room] ? room : 'entrance';
+    positions[current] ||= starts[current].slice();
+  }
+  function setEnabled(value) {
+    enabled = value;
+    if (!value) clear();
+    const controls = document.querySelector('#walk-controls');
+    if (controls) controls.hidden = !value;
+  }
+  function update(dt, yaw) {
+    // Prevent character movement whenever any dialog is open
+    if (!enabled || document.querySelector('dialog[open]') || document.hidden) { clear(); return; }
+    const forward = (held.has('forward') ? 1 : 0) - (held.has('backward') ? 1 : 0);
+    const side = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0);
+    const length = Math.hypot(forward, side);
+    if (!length) return;
+    const amount = 1.65 * Math.min(dt, .06) / length;
+    const dx = (Math.sin(yaw) * forward + Math.cos(yaw) * side) * amount;
+    const dz = (-Math.cos(yaw) * forward + Math.sin(yaw) * side) * amount;
+    const p = positions[current];
+    if (!blocked(p[0] + dx, p[2])) p[0] += dx;
+    if (!blocked(p[0], p[2] + dz)) p[2] += dz;
+  }
+
+  const keys = { KeyW: 'forward', KeyS: 'backward', KeyA: 'left', KeyD: 'right' };
+  addEventListener('keydown', e => {
+    if (!enabled || !keys[e.code] || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    held.add(keys[e.code]);
+  });
+  addEventListener('keyup', e => { if (keys[e.code]) held.delete(keys[e.code]); });
+  addEventListener('blur', clear);
+  document.addEventListener('visibilitychange', clear);
+
+  for (const b of document.querySelectorAll('[data-walk]')) {
+    b.addEventListener('pointerdown', e => {
+      if (!enabled || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      b.setPointerCapture(e.pointerId);
+      held.add(b.dataset.walk);
+      b.classList.add('pressed');
+    });
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      b.addEventListener(name, () => { held.delete(b.dataset.walk); b.classList.remove('pressed'); });
+  }
+
+  return {
+    eye, update, setRoom, setEnabled, clear,
+    reset() { positions[current] = starts[current].slice(); clear(); },
+    status: () => ({ enabled, eye: eye(), moving: [...held] })
+  };
+})();
+</script>
+
+<script>
+/* Main Controller, Camera Rig, Door Transitions & All 5 Pop-Art Interactive Modules */
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const body = document.body, canvas = $('#world');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!window.Garden || !window.Rooms) return;
+
+  let state = 'loading', start = performance.now(), entryAt = 0, angle = 0, orbit = 0;
+  let dragging = false, previousX = 0, previousY = 0, doorAngle = 0, vertices = 0, shown = 0, last = 0, failed = false;
+  let room = 'entrance', view = 'panorama', yaw = .61, pitch = .57, zoom = 1, hotspots = [], roomTransition = null;
+
+  canvas.tabIndex = 0;
+  function fail(message) { failed = true; $('#error').hidden = false; $('#error-message').textContent = message; }
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail('三维画面暂时中断了，请重新打开波普展馆。'); });
+
+  const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+  function exteriorCamera() {
+    const a = .785 + angle + (reduced ? 0 : orbit), r = innerWidth < 761 ? 28.0 : 25.0;
+    return { eye: [Math.sin(a) * r, 19.6, Math.cos(a) * r], target: [-.2, 1.5, .2], a, r };
+  }
+
+  function roomCamera() {
+    if (view === 'panorama') {
+      const eye = Walk.eye();
+      return { eye, target: [eye[0] + Math.sin(yaw) * 5, eye[1] + Math.sin(pitch) * 4, eye[2] - Math.cos(yaw) * 5] };
+    }
+    const r = (innerWidth < 761 ? Math.max(24.5, 21 * innerHeight / innerWidth) : 18.9) * zoom;
+    return { eye: [Math.sin(yaw) * Math.cos(pitch) * r, Math.sin(pitch) * r + .5, Math.cos(yaw) * Math.cos(pitch) * r], target: [0, 1.05, 0] };
+  }
+
+  function updateHotspots() {
+    for (const item of hotspots) {
+      const p = Garden.project(item.point, item.wall);
+      item.element.hidden = !p.visible || state !== 'inside';
+      if (p.visible) {
+        const half = item.element.offsetWidth / 2;
+        item.element.style.left = Math.max(half + 12, Math.min(innerWidth - half - 12, p.x)) + 'px';
+        item.element.style.top = p.y + 'px';
+      }
+    }
+  }
+
+  function render(now) {
+    requestAnimationFrame(render);
+    if (failed || document.hidden || now - last < 32) return;
+    const dt = Math.min((now - last) / 1000, .1);
+    last = now;
+    const t = reduced ? 0 : now / 1000;
+
+    if (state === 'ready' && !dragging && !reduced) orbit += dt * .085;
+    if (state === 'loading' || state === 'ready' || state === 'entering') {
+      const cam = exteriorCamera();
+      let eye = cam.eye, target = cam.target;
+      if (state === 'entering') {
+        const q = (now - entryAt) / (reduced ? 120 : 4800), f = smooth(q / .64);
+        const a = Math.atan2(Math.sin(cam.a), Math.cos(cam.a)) * (1 - f), r = cam.r + (7.6 - cam.r) * f;
+        eye = [Math.sin(a) * r, 19.6 + (1.4 - 19.6) * f, Math.cos(a) * r];
+        target = mix(target, [0, 1.1, 4.3], f);
+        doorAngle = -smooth((q - .46) / .28) * 1.62;
+        if (q > .64) {
+          eye = mix([0, 1.4, 7.6], [0, 1.35, 4.2], smooth((q - .64) / .36));
+          target = [0, 1.25, 3.0];
+        }
+        $('#room-fade').style.opacity = smooth((q - .74) / .15);
+        if (q >= .92) { finishEntry(); return; }
+      }
+      Garden.render(t, eye, target, doorAngle, state === 'entering' ? smooth((now - entryAt) / 1400) : 0);
+    } else if (state === 'inside' || state === 'room-transition') {
+      Walk.setEnabled(state === 'inside' && view === 'panorama');
+      Walk.update(dt, yaw);
+      const cam = roomCamera();
+      if (roomTransition) {
+        const q = (now - roomTransition.start) / (reduced ? 70 : 1600);
+        Garden.open(roomTransition.door.key, -smooth(q / .6) * 1.5);
+        if (!reduced) {
+          cam.eye = mix(roomTransition.camera.eye, roomTransition.door.center, smooth(q / .9) * .65);
+          cam.target = mix(roomTransition.camera.target, roomTransition.door.center, smooth(q / .6));
+        }
+        $('#room-fade').style.opacity = smooth((q - .48) / .35);
+        if (q >= 1) {
+          const to = roomTransition.door.to;
+          roomTransition = null;
+          if (to === 'exterior') backToIsland();
+          else showRoom(to);
+          fadeOut();
+          return;
+        }
+      }
+      Garden.render(t, cam.eye, cam.target, 0, 1);
+      updateHotspots();
+    }
+
+    if (state === 'loading') {
+      shown = Math.min(100, Math.floor((now - start) / 18));
+      $('.fill').style.width = shown + '%';
+      $('.track').setAttribute('aria-valuenow', shown);
+      $('#percent').textContent = shown + '%';
+      if (shown > 70) $('#load-label').textContent = '六大波普艺术展厅与丝网色版已就绪';
+      if (shown >= 100) {
+        state = 'ready';
+        setTimeout(() => {
+          $('.loading').classList.add('done');
+          body.classList.add('ready');
+          $('.choice').setAttribute('aria-hidden', 'false');
+          for (const b of document.querySelectorAll('.choices button')) b.disabled = false;
+        }, 240);
+      }
+    }
+  }
+
+  function fadeOut() {
+    const el = $('#room-fade');
+    el.classList.remove('busy');
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 1 : 550, fill: 'none' });
+    el.style.opacity = 0;
+  }
+
+  // Curator Notes
+  const NOTES = {
+    warhol_bio: {
+      tag: '入口序厅 · 艺术家生平',
+      title: '安迪·沃霍尔（Andy Warhol, 1928—1987）',
+      body: '出生于美国匹兹堡的波普艺术核心人物。1950 年代在纽约以独特的“墨渍线”（Blotted Line）商业鞋履与时尚插画成名；1960 年代初转向日常消费品（金宝汤罐头、可口可乐）与大众传媒明星（玛丽莲·梦露、猫王），通过机械丝网印刷与图像重复，彻底改写了现代艺术的边界。'
+    },
+    pop_manifesto: {
+      tag: '入口序厅 · 艺术流派',
+      title: '什么是波普艺术（Pop Art）？',
+      body: '兴起于 20 世纪 50 年代末至 60 年代，取材于广告、漫画、商品包装与电影明星等大众流行文化。波普艺术消解了“高雅艺术”与“世俗消费”之间的等级壁垒，以扁平化色块、半调网点与批量复制揭示工业时代的视觉奇观。'
+    },
+    blotted_info: {
+      tag: '第一阶段 · 商业插画技法',
+      title: '墨渍线技法（Blotted Line Technique）',
+      body: '1950 年代沃霍尔为 I. Miller 鞋业绘制广告时发明的半机械印刷法：先在吸水性较差的纸上用墨水勾勒线条，趁未干时按压到另一张吸墨纸上，形成带有断裂颗粒与手工温度的独特墨迹，这也成为他日后丝网印刷的雏形。'
+    },
+    summary_info: {
+      tag: '尾厅 · 策展总结',
+      title: '重复的哲学：从商品到偶像',
+      body: '从 1950 年代的商业插画、1962 年的 32 罐金宝汤、1960 年代中期的丝网明星矩阵，到 1970—1980 年代的撞色委托肖像，沃霍尔用“重复”构建了一面映照当代消费社会的镜子：当图像被无限复制，平庸之物亦获得了纪念碑式的视觉力量。'
+    }
+  };
+
+  // Shared User Image Upload Helper
+  const userImages = new Map();
+  let pendingUpload = null;
+  const fileInput = $('#art-file-input');
+  function triggerImageUpload(slotKey, wallId, onDone) {
+    pendingUpload = { slotKey, wallId, onDone };
+    fileInput.value = '';
+    fileInput.click();
+  }
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file || !pendingUpload) return;
+    const { slotKey, wallId, onDone } = pendingUpload;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        userImages.set(slotKey, { url: reader.result, img });
+        if (wallId) Garden.updateArt(wallId, img);
+        if (onDone) onDone(img);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  let activeUploadWall = 'wall_entrance';
+  function openUploadDialog(wallId) {
+    activeUploadWall = wallId;
+    renderUploadPreview();
+    $('#upload-dialog').showModal();
+  }
+  function renderUploadPreview() {
+    const stage = $('#upload-stage');
+    stage.replaceChildren();
+    const rec = userImages.get(activeUploadWall);
+    if (rec) {
+      const im = document.createElement('img');
+      im.src = rec.url; im.alt = '已上传作品';
+      stage.append(im);
+    } else {
+      const p = document.createElement('div');
+      p.style.cssText = 'padding:36px 16px;font-weight:800;color:#444;';
+      p.textContent = '尚未选择图片 · 点击下方“选择本地图片”上传';
+      stage.append(p);
+    }
+  }
+  $('#upload-pick-btn').addEventListener('click', () => triggerImageUpload(activeUploadWall, activeUploadWall, renderUploadPreview));
+  $('#upload-done-btn').addEventListener('click', () => $('#upload-dialog').close());
+
+  // =========================================================================
+  // 互动一：商业插画室 (1950年代) — 预设鞋履、文字与装饰素材点击拼贴（无自由画笔）
+  // =========================================================================
+  const COLLAGE_ASSETS = [
+    { id: 'shoe0', type: 'shoe', variant: 0, label: '高跟鞋墨线稿', tag: '鞋履插画' },
+    { id: 'shoe1', type: 'shoe', variant: 1, label: '蝴蝶结舞鞋', tag: '鞋履插画' },
+    { id: 'shoe2', type: 'shoe', variant: 2, label: '复古短靴', tag: '鞋履插画' },
+    { id: 'txt0', type: 'text', text: 'A LA MODE', color: '#ff1e7a', label: 'A LA MODE', tag: '时尚文字' },
+    { id: 'txt1', type: 'text', text: 'NEW YORK 1955', color: '#0070ff', label: '1955 广告字', tag: '时尚文字' },
+    { id: 'txt2', type: 'text', text: 'SO CHIC!', color: '#111111', label: 'SO CHIC!', tag: '时尚文字' },
+    { id: 'dec0', type: 'deco', deco: 'star', label: '波普五角星', tag: '装饰元素' },
+    { id: 'dec1', type: 'deco', deco: 'heart', label: '玫红爱心', tag: '装饰元素' },
+    { id: 'dec2', type: 'deco', deco: 'dots', label: '半调圆点簇', tag: '装饰元素' }
+  ];
+  let collageItems = [];
+
+  function initCollagePalette() {
+    const host = $('#collage-palette');
+    host.replaceChildren();
+    COLLAGE_ASSETS.forEach(asset => {
+      const btn = document.createElement('button');
+      btn.className = 'asset-btn';
+      btn.innerHTML = `${asset.label}<small>+ ${asset.tag}</small>`;
+      btn.addEventListener('click', () => {
+        const idx = collageItems.length;
+        // Staggered composition positions on 540x360 canvas
+        const cols = [150, 390, 270, 140, 400, 270];
+        const rows = [125, 130, 225, 255, 250, 95];
+        const x = cols[idx % cols.length] + ((idx * 19) % 28 - 14);
+        const y = rows[idx % rows.length] + ((idx * 13) % 24 - 12);
+        const rot = ((idx % 5) - 2) * 0.08;
+        collageItems.push({ ...asset, x, y, rot });
+        renderCollageCanvas();
+      });
+      host.append(btn);
+    });
+  }
+
+  function renderCollageCanvas(showBanner = false) {
+    const c = $('#collage-canvas'), ctx = c.getContext('2d');
+    PopArt.drawHalftoneFrame(ctx, c.width, c.height, '#ffffff', '#111111');
+    if (collageItems.length === 0) {
+      ctx.fillStyle = '#777777';
+      ctx.font = '800 18px "PingFang SC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('点击上方预设鞋履、文字或装饰素材开始拼贴', c.width / 2, c.height / 2);
+    }
+    for (const item of collageItems) {
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.rotate(item.rot);
+      if (item.type === 'shoe') {
+        PopArt.drawShoeMotif(ctx, 0, 0, 1.05, item.variant);
+      } else if (item.type === 'text') {
+        ctx.fillStyle = '#ffd600';
+        ctx.fillRect(-95, -22, 190, 42);
+        ctx.strokeStyle = '#111111'; ctx.lineWidth = 3;
+        ctx.strokeRect(-95, -22, 190, 42);
+        ctx.fillStyle = item.color;
+        ctx.font = '900 22px Arial,sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(item.text, 0, 0);
+      } else if (item.type === 'deco') {
+        if (item.deco === 'star') {
+          ctx.fillStyle = '#ffd600'; ctx.strokeStyle = '#111111'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 30 : 13, a = i * Math.PI / 5 - Math.PI / 2;
+            ctx[i === 0 ? 'moveTo' : 'lineTo'](Math.cos(a) * r, Math.sin(a) * r);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (item.deco === 'heart') {
+          ctx.fillStyle = '#ff1e7a'; ctx.strokeStyle = '#111111'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 22);
+          ctx.bezierCurveTo(-34, -4, -18, -32, 0, -12);
+          ctx.bezierCurveTo(18, -32, 34, -4, 0, 22);
+          ctx.fill(); ctx.stroke();
+        } else if (item.deco === 'dots') {
+          for (let dx = -24; dx <= 24; dx += 16) {
+            for (let dy = -16; dy <= 16; dy += 16) {
+              ctx.fillStyle = '#0070ff';
+              ctx.beginPath(); ctx.arc(dx, dy, 5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+      } else if (item.type === 'customImg' && item.img) {
+        const sc = Math.min(150 / item.img.width, 130 / item.img.height);
+        const dw = item.img.width * sc, dh = item.img.height * sc;
+        ctx.drawImage(item.img, -dw / 2, -dh / 2, dw, dh);
+        ctx.strokeStyle = '#111111'; ctx.lineWidth = 3;
+        ctx.strokeRect(-dw / 2, -dh / 2, dw, dh);
+      }
+      ctx.restore();
+    }
+    if (showBanner) {
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(14, c.height - 44, 230, 30);
+      ctx.fillStyle = '#ffd600';
+      ctx.font = '900 14px "PingFang SC",sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('★ 已完成并同步至插画室展墙', 24, c.height - 24);
+    }
+    $('#collage-status').textContent = showBanner
+      ? `拼贴已完成（共 ${collageItems.length} 件元素，已挂上三维展墙）`
+      : `已添加元素：${collageItems.length} 件`;
+  }
+
+  $('#collage-clear').addEventListener('click', () => {
+    collageItems = [];
+    renderCollageCanvas(false);
+  });
+  $('#collage-upload').addEventListener('click', () => {
+    triggerImageUpload('collage_custom', null, img => {
+      collageItems.push({ type: 'customImg', img, x: 270, y: 180, rot: 0 });
+      renderCollageCanvas(false);
+    });
+  });
+  $('#collage-finish').addEventListener('click', () => {
+    renderCollageCanvas(true);
+    Garden.updateArt('wall_collage', $('#collage-canvas'));
+  });
+
+  // =========================================================================
+  // 互动二：商品艺术展厅 (1960–1962年) — 点击汤罐生成副本（最多16个，自动网格排列，提供重置）
+  // =========================================================================
+  const SOUP_FLAVORS = ['TOMATO', 'CHICKEN', 'BEEF', 'ONION', 'MUSHROOM', 'CELERY', 'PEA', 'PEPPER'];
+  let soupCount = 1;
+
+  function renderSoupGrid() {
+    const grid = $('#soup-grid');
+    grid.replaceChildren();
+    $('#soup-count-label').textContent = `当前数量：${soupCount} / 16 罐（点击任意汤罐继续复制）`;
+    $('#soup-add').disabled = soupCount >= 16;
+    for (let i = 0; i < soupCount; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'soup-cell';
+      cell.title = '点击复制汤罐';
+      const c = document.createElement('canvas');
+      c.width = 110; c.height = 135;
+      PopArt.drawSoupCan(c.getContext('2d'), 110, 135, SOUP_FLAVORS[i % SOUP_FLAVORS.length]);
+      cell.append(c);
+      cell.addEventListener('click', addSoupCan);
+      grid.append(cell);
+    }
+    syncSoupWall();
+  }
+
+  function syncSoupWall() {
+    const off = document.createElement('canvas');
+    off.width = 480; off.height = 480;
+    const ctx = off.getContext('2d');
+    PopArt.drawHalftoneFrame(ctx, 480, 480, '#ffffff');
+    const cols = 4, cellW = 104, cellH = 104;
+    for (let i = 0; i < soupCount; i++) {
+      const r = Math.floor(i / cols), c = i % cols;
+      const mini = document.createElement('canvas');
+      mini.width = 96; mini.height = 96;
+      PopArt.drawSoupCan(mini.getContext('2d'), 96, 96, SOUP_FLAVORS[i % SOUP_FLAVORS.length]);
+      ctx.drawImage(mini, 32 + c * cellW, 32 + r * cellH);
+    }
+    Garden.updateArt('wall_soup', off);
+  }
+
+  function addSoupCan() {
+    if (soupCount >= 16) return;
+    soupCount++;
+    renderSoupGrid();
+  }
+  $('#soup-add').addEventListener('click', addSoupCan);
+  $('#soup-reset').addEventListener('click', () => {
+    soupCount = 1;
+    renderSoupGrid();
+  });
+
+  // =========================================================================
+  // 互动三：明星图像墙 (1962–1967年) — 仅展示预设明星肖像，点击放大与查看介绍（无复制互动）
+  // =========================================================================
+  const CELEB_WORKS = [
+    {
+      name: '《玫红玛丽莲》（丝网版 I）', year: '1962年',
+      desc: '以好莱坞影星宣传照为底版，采用高饱和玫红背景与明黄发丝强烈对比，展现大众传媒如何将明星面孔转化为标准化视觉符号。',
+      palette: { bg: '#ff1e7a', hair: '#ffe6a3', skin: '#ff491e', accent: '#2644c4', lips: '#ffd600', shadow: '#111111' }
+    },
+    {
+      name: '《薄荷绿玛丽莲》（丝网版 II）', year: '1964年',
+      desc: '冷调薄荷绿背景搭配淡紫肤色与明黄发丝，故意保留套版微偏的丝网印刷痕迹，凸显机械复制过程中的偶然美学。',
+      palette: { bg: '#8cd3c5', hair: '#ffd600', skin: '#d898b8', accent: '#56d1b8', lips: '#c41e24', shadow: '#1c2430' }
+    },
+    {
+      name: '《深红暗调玛丽莲》（丝网版 III）', year: '1967年',
+      desc: '《玛丽莲》十联画系列中的暗色变体，通过压低肤色明度与高对比眼影，在光鲜偶像表象下折射出悲剧与虚无感。',
+      palette: { bg: '#c92e4b', hair: '#5e3528', skin: '#785a26', accent: '#ff2e88', lips: '#4a1c24', shadow: '#111111' }
+    },
+    {
+      name: '《钴蓝霓虹玛丽莲》（丝网版 IV）', year: '1967年',
+      desc: '钴蓝色底版与荧光玫红面庞碰撞，消解了传统肖像画对人物心理深度的写实刻画，使其如同霓虹灯箱般夺目。',
+      palette: { bg: '#007096', hair: '#74d1b0', skin: '#ff2478', accent: '#ffffff', lips: '#ffd600', shadow: '#141c24' }
+    },
+    {
+      name: '《黑白胶片玛丽莲》（丝网版 V）', year: '1967年',
+      desc: '向黑白新闻报纸与电影银幕致敬的单色变体，强化了摄影底片的高反差颗粒感，成为 1960 年代波普肖像的经典定格。',
+      palette: { bg: '#161616', hair: '#545454', skin: '#8a8a8a', accent: '#2c2c2c', lips: '#3c3c3c', shadow: '#0a0a0a' }
+    }
+  ];
+
+  function initCelebWall() {
+    const grid = $('#celeb-grid');
+    grid.replaceChildren();
+    CELEB_WORKS.forEach((work, idx) => {
+      const card = document.createElement('div');
+      card.className = 'celeb-card';
+      const c = document.createElement('canvas');
+      c.width = 140; c.height = 140;
+      PopArt.drawLayeredPortrait(c.getContext('2d'), 140, 140, work.palette);
+      const label = document.createElement('span');
+      label.textContent = `作品 #0${idx + 1}`;
+      card.append(c, label);
+      card.addEventListener('click', () => selectCelebWork(idx));
+      grid.append(card);
+    });
+    selectCelebWork(0);
+  }
+
+  function selectCelebWork(idx) {
+    const work = CELEB_WORKS[idx];
+    const zc = $('#celeb-zoom-canvas');
+    PopArt.drawLayeredPortrait(zc.getContext('2d'), zc.width, zc.height, work.palette);
+    $('#celeb-art-name').textContent = work.name;
+    $('#celeb-art-year').textContent = '创作年代：' + work.year;
+    $('#celeb-art-desc').textContent = work.desc;
+  }
+
+  // =========================================================================
+  // 互动四：晚期肖像室 (1968–1980年代) — 独立分层素材切换人物与背景配色（非整图滤镜）
+  // =========================================================================
+  const BG_OPTIONS = [
+    { label: '波普玫红', hex: '#ff1e7a' },
+    { label: '亮黄底版', hex: '#ffd600' },
+    { label: '电光亮蓝', hex: '#0070ff' },
+    { label: '丝网纯黑', hex: '#141414' },
+    { label: '印刷宣白', hex: '#ffffff' }
+  ];
+  const FG_OPTIONS = [
+    { label: '默认经典撞色', hair: '#ffd600', skin: '#ffe3eb', accent: '#0070ff', lips: '#ff1e7a', shadow: '#111111' },
+    { label: '霓虹玫黄版', hair: '#ff1e7a', skin: '#fff3a8', accent: '#111111', lips: '#0070ff', shadow: '#111111' },
+    { label: '蓝调冷光版', hair: '#ffffff', skin: '#9ad0ff', accent: '#ffd600', lips: '#ff1e7a', shadow: '#111111' },
+    { label: '高反差黑白版', hair: '#d8d8d8', skin: '#ffffff', accent: '#666666', lips: '#111111', shadow: '#111111' }
+  ];
+  let portraitBgIdx = 0, portraitFgIdx = 0;
+
+  function initPortraitControls() {
+    const bgHost = $('#bg-swatches'), fgHost = $('#fg-swatches');
+    bgHost.replaceChildren(); fgHost.replaceChildren();
+    BG_OPTIONS.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<span class="swatch-dot" style="background:${opt.hex}"></span>${opt.label}`;
+      b.setAttribute('aria-pressed', i === portraitBgIdx);
+      b.addEventListener('click', () => { portraitBgIdx = i; renderLatePortrait(); });
+      bgHost.append(b);
+    });
+    FG_OPTIONS.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<span class="swatch-dot" style="background:${opt.skin}"></span>${opt.label}`;
+      b.setAttribute('aria-pressed', i === portraitFgIdx);
+      b.addEventListener('click', () => { portraitFgIdx = i; renderLatePortrait(); });
+      fgHost.append(b);
+    });
+    renderLatePortrait();
+  }
+
+  function renderLatePortrait() {
+    document.querySelectorAll('#bg-swatches button').forEach((b, i) => b.setAttribute('aria-pressed', i === portraitBgIdx));
+    document.querySelectorAll('#fg-swatches button').forEach((b, i) => b.setAttribute('aria-pressed', i === portraitFgIdx));
+    const c = $('#portrait-canvas');
+    const palette = { bg: BG_OPTIONS[portraitBgIdx].hex, ...FG_OPTIONS[portraitFgIdx] };
+    PopArt.drawLayeredPortrait(c.getContext('2d'), c.width, c.height, palette);
+    Garden.updateArt('wall_late_portrait', c);
+  }
+
+  $('#portrait-reset').addEventListener('click', () => {
+    portraitBgIdx = 0; portraitFgIdx = 0;
+    renderLatePortrait();
+  });
+  $('#portrait-ok').addEventListener('click', () => $('#portrait-dialog').close());
+
+  // =========================================================================
+  // 尾厅：4道艺术史互动问答
+  // =========================================================================
+  const QUIZ_QUESTIONS = [
+    {
+      q: '1 / 4：1950 年代安迪·沃霍尔在纽约从事商业鞋履与时尚插画创作时，最常使用的独创技法是？',
+      opts: ['墨渍线技法（Blotted Line）', '湿壁画技法（Fresco）', '点彩派油画技法（Pointillism）'],
+      ans: 0,
+      tip: '沃霍尔通过将未干的墨水线稿转印到吸墨纸上，创造出兼具手工颗粒与批量复制特征的“墨渍线技法”。'
+    },
+    {
+      q: '2 / 4：1962 年沃霍尔在洛杉矶费鲁斯画廊首次展出《金宝汤罐头》时，一共展出了多少幅画作？',
+      opts: ['12 幅', '32 幅（对应当时 32 种汤品口味）', '100 幅'],
+      ans: 1,
+      tip: '32 幅画作沿画廊墙面如超市货架般一字排开，将日常消费商品推上了艺术圣殿。'
+    },
+    {
+      q: '3 / 4：1962—1967 年间，沃霍尔制作《玛丽莲·梦露》等明星肖像系列的核心媒材与工艺是？',
+      opts: ['照片丝网印刷（Photo-Silkscreen）', '木刻水印版画', '青铜铸造雕塑'],
+      ans: 0,
+      tip: '照片丝网印刷让沃霍尔能够高效重复同一底版，并通过套印不同色版制造强烈的波普视觉冲击。'
+    },
+    {
+      q: '4 / 4：沃霍尔曾提出一句预言大众传媒时代的名言，下列哪一项是他的原话？',
+      opts: ['“在未来，每个人都能成名十五分钟。”', '“艺术是自然的一面镜子。”', '“少即是多。”'],
+      ans: 0,
+      tip: '这句名言精准概括了大众媒体时代图像消费与名人文化的快速更迭。'
+    }
+  ];
+  let qIndex = 0, qScore = 0;
+  function initQuiz() { qIndex = 0; qScore = 0; renderQuiz(); }
+  function renderQuiz() {
+    const qEl = $('#quiz-q'), optsEl = $('#quiz-opts'), fbEl = $('#quiz-feedback'), nextBtn = $('#quiz-next');
+    fbEl.textContent = ''; nextBtn.hidden = true;
+    if (qIndex >= QUIZ_QUESTIONS.length) {
+      qEl.textContent = `展览问答完成：你答对了 ${qScore} / ${QUIZ_QUESTIONS.length} 题！`;
+      optsEl.innerHTML = '<p style="margin:0;font-size:13.5px;line-height:1.85;color:#111;">你已完整游历了安迪·沃霍尔从 1950 年代商业插画、1960 年代消费符号与明星丝网矩阵，到 1970—1980 年代晚期撞色肖像的完整艺术旅程。</p>';
+      return;
+    }
+    const item = QUIZ_QUESTIONS[qIndex];
+    qEl.textContent = item.q; optsEl.innerHTML = '';
+    item.opts.forEach((txt, idx) => {
+      const b = document.createElement('button'); b.textContent = txt;
+      b.addEventListener('click', () => {
+        const all = optsEl.querySelectorAll('button'); all.forEach(x => x.disabled = true);
+        if (idx === item.ans) { b.classList.add('correct'); qScore++; fbEl.textContent = '回答正确！' + item.tip; }
+        else { b.classList.add('wrong'); all[item.ans].classList.add('correct'); fbEl.textContent = '解析：' + item.tip; }
+        nextBtn.hidden = false;
+        nextBtn.textContent = qIndex === QUIZ_QUESTIONS.length - 1 ? '查看游览总结' : '下一题 →';
+      });
+      optsEl.append(b);
+    });
+  }
+  $('#quiz-next').addEventListener('click', () => { qIndex++; renderQuiz(); });
+
+  function openAction(action) {
+    if (action.startsWith('upload:')) {
+      openUploadDialog(action.split(':')[1]);
+      return;
+    }
+    if (action === 'open_collage') {
+      initCollagePalette();
+      renderCollageCanvas(false);
+      $('#collage-dialog').showModal();
+      return;
+    }
+    if (action === 'open_soup') {
+      renderSoupGrid();
+      $('#soup-dialog').showModal();
+      return;
+    }
+    if (action === 'open_celeb') {
+      initCelebWall();
+      $('#celeb-dialog').showModal();
+      return;
+    }
+    if (action === 'open_portrait') {
+      initPortraitControls();
+      $('#portrait-dialog').showModal();
+      return;
+    }
+    if (action === 'open_quiz') {
+      initQuiz();
+      $('#quiz-dialog').showModal();
+      return;
+    }
+    const info = NOTES[action];
+    if (!info) return;
+    $('#inspect-tag').textContent = info.tag;
+    $('#inspect-title').textContent = info.title;
+    $('#inspect-body').textContent = info.body;
+    $('#inspect-dialog').showModal();
+  }
+
+  function showRoom(name) {
+    room = name; state = 'inside';
+    Walk.setRoom(name); Walk.setEnabled(view === 'panorama');
+    Garden.select(name); Garden.setMode(view);
+    yaw = view === 'mini' ? .61 : 0; pitch = view === 'mini' ? .57 : -.03; zoom = 1;
+    body.classList.add('inside');
+    $('#house-hud').hidden = false;
+    $('#room-name').textContent = Rooms.configs[name].title;
+    $('#room-menu').hidden = true;
+    $('#room-map').setAttribute('aria-expanded', 'false');
+    for (const b of document.querySelectorAll('[data-room]')) b.setAttribute('aria-current', b.dataset.room === name ? 'page' : 'false');
+    buildHotspots();
+    $('#room-help').textContent = view === 'mini' ? '拖动环视 360° · 点击展门切换空间' : (innerWidth < 761 ? '按住箭头走动 · 拖动画面转向' : 'WASD 走动 · 拖动 / 方向键转向');
+    canvas.focus({ preventScroll: true });
+  }
+
+  function buildHotspots() {
+    const host = $('#hotspots'); host.replaceChildren(); hotspots = [];
+    const cfg = Rooms.configs[room] || { doors: [], objects: [] };
+    for (const d of (cfg.doors || [])) {
+      const el = document.createElement('button'); el.className = 'hotspot'; el.hidden = true;
+      el.innerHTML = '<span class="door-symbol">▶</span>' + d.label;
+      el.addEventListener('click', () => enterDoor(d));
+      host.append(el); hotspots.push({ ...d, element: el });
+    }
+    for (const obj of (cfg.objects || [])) {
+      const el = document.createElement('button'); el.className = 'hotspot'; el.hidden = true;
+      el.textContent = obj.label;
+      el.addEventListener('click', () => openAction(obj.action));
+      host.append(el); hotspots.push({ ...obj, element: el });
+    }
+  }
+
+  function enterDoor(door) {
+    Walk.clear(); if (state !== 'inside') return;
+    state = 'room-transition'; roomTransition = { door, start: performance.now(), camera: roomCamera() };
+    $('#room-fade').classList.add('busy'); for (const h of hotspots) h.element.hidden = true;
+  }
+
+  function beginEntry() {
+    if (state !== 'ready') return;
+    state = 'entering'; body.classList.add('entering'); body.classList.remove('ready');
+    $('.choice').setAttribute('aria-hidden', 'true');
+    for (const b of document.querySelectorAll('.choices button')) b.disabled = true;
+    $('#skip').hidden = false; entryAt = performance.now();
+  }
+
+  function finishEntry() {
+    if (state !== 'entering') return;
+    $('#skip').hidden = true; showRoom('entrance'); fadeOut();
+  }
+
+  function backToIsland() {
+    Walk.setEnabled(false); state = 'ready'; roomTransition = null; doorAngle = 0; angle = 0; orbit = 0;
+    Garden.select('exterior'); Garden.setMode('mini'); $('#house-hud').hidden = true;
+    body.classList.remove('inside', 'entering'); body.classList.add('ready');
+    $('.choice').setAttribute('aria-hidden', 'false');
+    for (const b of document.querySelectorAll('.choices button')) b.disabled = false;
+    $('#yes').focus({ preventScroll: true });
+  }
+
+  function setView(mode) {
+    if (state !== 'inside') return;
+    view = mode; Walk.setEnabled(mode === 'panorama'); Garden.setMode(mode);
+    yaw = mode === 'mini' ? .61 : 0; pitch = mode === 'mini' ? .57 : -.03; zoom = 1;
+    $('#mini-view').setAttribute('aria-pressed', mode === 'mini');
+    $('#pan-view').setAttribute('aria-pressed', mode === 'panorama');
+    $('#zoom-in').disabled = mode === 'panorama'; $('#zoom-out').disabled = mode === 'panorama';
+    $('#room-help').textContent = mode === 'mini' ? '拖动环视 360° · 点击展门切换空间' : (innerWidth < 761 ? '按住箭头走动 · 拖动画面转向' : 'WASD 走动 · 拖动 / 方向键转向');
+    canvas.focus({ preventScroll: true });
+  }
+
+  $('#yes').addEventListener('click', beginEntry);
+  $('#skip').addEventListener('click', finishEntry);
+  $('#no').addEventListener('click', () => { if (state === 'ready') { state = 'leaving'; body.classList.add('leaving'); } });
+  $('#to-island').addEventListener('click', backToIsland);
+  $('#room-map').addEventListener('click', () => {
+    const menu = $('#room-menu'); menu.hidden = !menu.hidden;
+    $('#room-map').setAttribute('aria-expanded', !menu.hidden);
+  });
+  for (const b of document.querySelectorAll('[data-room]')) {
+    b.addEventListener('click', () => {
+      const to = b.dataset.room; $('#room-menu').hidden = true;
+      if (state !== 'inside' || room === to) return;
+      const d = Rooms.configs[room].doors.find(d => d.to === to) || { ...Rooms.configs[room].doors[0], to };
+      enterDoor(d);
+    });
+  }
+  $('#mini-view').addEventListener('click', () => setView('mini'));
+  $('#pan-view').addEventListener('click', () => setView('panorama'));
+  $('#zoom-in').addEventListener('click', () => zoom = Math.max(.72, zoom - .1));
+  $('#zoom-out').addEventListener('click', () => zoom = Math.min(1.4, zoom + .1));
+  $('#reset-view').addEventListener('click', () => { Walk.reset(); setView(view); });
+
+  // Ensure every dialog closes cleanly via close button, backdrop click, or Escape key
+  for (const [dlgId, closeId] of [
+    ['inspect-dialog', 'inspect-close'],
+    ['upload-dialog', 'upload-close'],
+    ['collage-dialog', 'collage-close'],
+    ['soup-dialog', 'soup-close'],
+    ['celeb-dialog', 'celeb-close'],
+    ['portrait-dialog', 'portrait-close'],
+    ['quiz-dialog', 'quiz-close']
+  ]) {
+    const dlg = $('#' + dlgId);
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    $('#' + closeId).addEventListener('click', () => dlg.close());
+  }
+  $('#inspect-ok').addEventListener('click', () => $('#inspect-dialog').close());
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!['ready', 'inside'].includes(state) || document.querySelector('dialog[open]')) return;
+    dragging = true; previousX = e.clientX; previousY = e.clientY;
+    canvas.setPointerCapture(e.pointerId); canvas.focus({ preventScroll: true });
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - previousX, dy = e.clientY - previousY;
+    if (state === 'ready') angle += dx * .004;
+    else {
+      yaw += (view === 'mini' ? -1 : 1) * dx * .006;
+      pitch = Math.max(view === 'mini' ? .2 : -.8, Math.min(view === 'mini' ? 1.22 : .8, pitch + (view === 'mini' ? 1 : -1) * dy * .004));
+    }
+    previousX = e.clientX; previousY = e.clientY;
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(ev, () => dragging = false);
+
+  canvas.addEventListener('wheel', e => {
+    if (state === 'inside' && view === 'mini' && !document.querySelector('dialog[open]')) {
+      e.preventDefault();
+      zoom = Math.max(.72, Math.min(1.4, zoom + e.deltaY * .001));
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('keydown', e => {
+    if (state !== 'inside' || document.querySelector('dialog[open]')) return;
+    const actions = {
+      ArrowLeft: () => yaw -= .15, ArrowRight: () => yaw += .15,
+      ArrowUp: () => pitch = Math.min(view === 'mini' ? 1.22 : .8, pitch + .09),
+      ArrowDown: () => pitch = Math.max(view === 'mini' ? .2 : -.8, pitch - .09),
+      '+': () => zoom = Math.max(.72, zoom - .1), '-': () => zoom = Math.min(1.4, zoom + .1)
+    };
+    if (actions[e.key]) { e.preventDefault(); actions[e.key](); }
+  });
+
+  setTimeout(() => {
+    try {
+      $('#load-label').textContent = '搭建波普建筑群、错落阶梯与六大展厅';
+      const extVerts = Garden.build();
+      const roomVerts = Rooms.build();
+      vertices = extVerts + roomVerts;
+      if (!vertices || Number.isNaN(vertices)) throw Error('三维场景顶点数据生成异常。');
+      console.info('[PopWorld] Build self-check passed. Exterior vertices:', extVerts, 'Rooms vertices:', roomVerts);
+      requestAnimationFrame(render);
+    } catch (e) {
+      fail('波普艺术岛屿未能搭建完成：' + e.message);
+    }
+  }, 80);
+})();
+</script>
+</body>
+</html>
