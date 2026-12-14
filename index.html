@@ -1,0 +1,2614 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f3ede0">
+  <title>西泠印社 · 吴昌硕文化微缩 3D 园林</title>
+  <style>
+:root {
+  --ink: #22201e;
+  --cinnabar: #a63429;
+  --azurite: #3f6b58;
+  --xuan: #f3ede0;
+  --xuan-light: #faf6eb;
+  --muted: #6c6559;
+  --wood: #6b4c35;
+  --gold: #b8924a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body {
+  background: var(--xuan);
+  color: var(--ink);
+  font-family: "Songti SC", "STSong", "SimSun", Georgia, serif;
+}
+button { font: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+#world {
+  position: fixed; inset: 0 auto 0 0; width: 100%; height: 100%;
+  display: block; touch-action: none; cursor: grab; transition: width 1.5s;
+}
+#world:active { cursor: grabbing; }
+.entering #world { width: 100%; cursor: default; }
+
+/* Traditional Seal & Thread-bound Book UI */
+.brand {
+  position: fixed; left: 4%; top: 28px; z-index: 4;
+  font: 400 26px "Songti SC", "STSong", "SimSun", serif;
+  letter-spacing: .12em; display: flex; gap: 12px; align-items: center;
+}
+.seal-badge {
+  width: 34px; height: 34px; border-radius: 3px;
+  background: var(--cinnabar); color: #fbf6ec;
+  display: grid; place-items: center;
+  font: 700 13px/1.1 "Songti SC", serif;
+  border: 1.5px solid #82241b;
+  box-shadow: 0 3px 10px #a6342933;
+}
+.brand small {
+  display: block; font: 11px "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: .22em; margin-top: 5px; color: var(--muted);
+}
+.weather {
+  position: fixed; right: 4%; top: 36px;
+  font-size: 12px; color: var(--muted); z-index: 4; letter-spacing: .12em;
+  border-bottom: 1px solid #cfc4ae; padding-bottom: 4px;
+}
+.caption { position: fixed; left: 4.5%; bottom: 5%; z-index: 2; }
+.caption h1 {
+  font: 400 26px "Songti SC", "STSong", "SimSun", serif;
+  letter-spacing: .14em; margin: 0 0 10px;
+}
+.caption p {
+  font: 12px/1.9 "PingFang SC", sans-serif;
+  letter-spacing: .08em; color: var(--muted); margin: 0;
+}
+.hint {
+  position: fixed; left: 36%; bottom: 4.5%;
+  font: 11px "PingFang SC", sans-serif; letter-spacing: .12em; color: #7e7668; z-index: 2;
+}
+
+/* Thread-bound entry plaque */
+.choice {
+  position: fixed; left: 70%; top: 33%; width: 25%; max-width: 340px; z-index: 5;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 1.2s, transform 1.2s; pointer-events: none;
+  background: #faf6ebee; border: 1px solid #c7baa1; border-left: 6px solid var(--wood);
+  padding: 24px 26px; border-radius: 3px 10px 10px 3px;
+  box-shadow: 0 14px 40px #22201e1c;
+}
+.ready .choice { opacity: 1; transform: none; pointer-events: auto; }
+.choice .seal-mark {
+  display: inline-block; padding: 3px 10px; border: 1.5px solid var(--cinnabar);
+  color: var(--cinnabar); font: 600 12px "Songti SC", serif;
+  letter-spacing: .18em; margin-bottom: 14px;
+}
+.choice h2 {
+  font: 400 clamp(20px, 1.9vw, 26px)/1.55 "Songti SC", "STSong", serif;
+  margin: 0 0 10px; letter-spacing: .08em;
+}
+.choice p {
+  font: 12px/1.8 "PingFang SC", sans-serif; color: var(--muted); margin: 0 0 22px;
+}
+.choices { display: flex; gap: 12px; }
+.choices button {
+  border: 1px solid #b5a992; border-radius: 4px; padding: 10px 26px;
+  font: 15px "Songti SC", "SimSun", serif; letter-spacing: .14em; min-width: 98px;
+  transition: background .2s, transform .2s;
+  color: var(--ink); background: var(--xuan-light);
+}
+.choices button:first-child {
+  background: var(--cinnabar); border-color: #82241b;
+  color: #fffaf0; box-shadow: 0 4px 14px #a6342929;
+}
+.choices button:hover { transform: translateY(-2px); background: #e8e0cf; }
+.choices button:first-child:hover { background: #89281f; }
+.choices button:disabled { opacity: .6; cursor: default; }
+
+.signature {
+  position: fixed; right: 4%; bottom: 4.5%;
+  font: 12px "Songti SC", serif; letter-spacing: .15em; color: #7e7668; z-index: 2;
+}
+.entering .choice, .entering .caption, .entering .hint, .entering .weather, .entering .signature, .entering .brand {
+  opacity: 0; pointer-events: none; transition: opacity .6s;
+}
+
+.loading {
+  position: fixed; inset: 0; z-index: 20; background: #efe9dc;
+  display: grid; place-items: center; transition: opacity .8s;
+}
+.loading.done { opacity: 0; pointer-events: none; }
+.load-inner { width: 265px; text-align: center; }
+.load-seal {
+  width: 50px; height: 50px; margin: 0 auto 18px; border-radius: 4px;
+  background: var(--cinnabar); color: #fbf6ec; border: 2px solid #82241b;
+  display: grid; place-items: center;
+  font: 700 18px "Songti SC", serif; letter-spacing: .12em;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+.load-inner h2 { font: 400 26px "Songti SC", "SimSun", serif; margin: 0 0 8px; letter-spacing: .14em; }
+.load-inner p { font: 12px "PingFang SC", sans-serif; letter-spacing: .12em; color: var(--muted); margin: 0 0 28px; }
+.track { height: 3px; background: #d6ccb8; border-radius: 2px; overflow: hidden; }
+.fill { width: 0; height: 100%; background: var(--cinnabar); transition: width .2s linear; }
+.load-meta {
+  margin-top: 12px; display: flex; justify-content: space-between;
+  font: 11px "PingFang SC", sans-serif; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+@keyframes breathe { 50% { transform: translateY(-4px); } }
+
+.transition-note {
+  position: fixed; z-index: 6; bottom: 9%; width: 100%; text-align: center;
+  font-family: "Songti SC", "SimSun", serif; font-size: 16px; letter-spacing: .2em;
+  opacity: 0; transition: opacity .8s; pointer-events: none;
+}
+.entering .transition-note { opacity: 1; }
+.inside .transition-note { opacity: 0; }
+.skip {
+  position: fixed; right: 4%; top: 28px; z-index: 8;
+  background: #faf6ebee; border: 1px solid #bfa988; color: var(--ink);
+  border-radius: 4px; padding: 9px 18px; font-size: 12px; letter-spacing: .08em;
+}
+
+.inside #world { width: 100%; height: 100%; top: 0; cursor: grab; }
+.inside .brand, .inside .weather, .inside .caption, .inside .hint, .inside .signature { display: none; }
+
+/* Scroll & Classical Album HUD */
+.house-hud { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
+.house-hud button { pointer-events: auto; color: var(--ink); }
+.house-header {
+  position: absolute; top: 22px; left: 3.5%; right: 3.5%;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.house-header > div {
+  padding: 10px 18px; background: #faf6ebf0;
+  border: 1px solid #c7baa1; border-left: 5px solid var(--cinnabar);
+  border-radius: 2px 8px 8px 2px; backdrop-filter: blur(10px);
+}
+.house-sign { font: 400 21px "Songti SC", "SimSun", serif; letter-spacing: .1em; }
+.breadcrumb { font: 11px "PingFang SC", sans-serif; letter-spacing: .08em; color: var(--muted); margin: 5px 0 0; }
+.house-header nav { display: flex; gap: 8px; }
+.house-header nav button {
+  font-size: 12px; padding: 9px 15px; border: 1px solid #bfb199;
+  background: #faf6ebf0; border-radius: 4px; letter-spacing: .06em;
+  backdrop-filter: blur(8px);
+}
+.house-header nav.room-menu {
+  position: absolute; top: 54px; right: 0; display: flex; flex-direction: column; gap: 3px;
+  padding: 8px; background: #faf6ebf8; border: 1px solid #bfb199;
+  border-left: 4px solid var(--wood); border-radius: 4px 10px 10px 4px;
+  min-width: 230px; pointer-events: auto; box-shadow: 0 12px 32px #22201e26;
+}
+.house-header nav.room-menu button {
+  text-align: left; border: 0; background: none; border-radius: 4px; padding: 9px 14px; font-size: 13px;
+}
+.house-header nav.room-menu button:hover,
+.house-header nav.room-menu button[aria-current=page] { background: #e9e0ce; color: var(--cinnabar); font-weight: 600; }
+
+.view-controls {
+  position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px;
+  background: #faf6ebf0; backdrop-filter: blur(10px);
+  border: 1px solid #c7baa1; border-radius: 6px; padding: 5px 8px;
+  box-shadow: 0 4px 16px #22201e18; white-space: nowrap;
+}
+.view-controls button { border: 0; background: none; padding: 8px 12px; border-radius: 4px; font-size: 12px; min-width: 32px; }
+.view-controls button:disabled { opacity: .3; cursor: default; }
+.view-modes { display: flex; gap: 3px; }
+.view-modes button[aria-pressed=true] { background: var(--cinnabar); color: #fffaf0; }
+.control-separator { height: 18px; width: 1px; background: #cfc4ae; margin: 0 4px; }
+.room-help {
+  position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%);
+  font: 11px "PingFang SC", sans-serif; letter-spacing: .06em; color: var(--muted);
+  background: #faf6ebe0; padding: 4px 12px; border-radius: 4px;
+  margin: 0; white-space: nowrap;
+}
+
+.hotspots { position: absolute; inset: 0; pointer-events: none; }
+.hotspot {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+  border: 1px solid #bfa988; border-radius: 4px;
+  background: #faf6ebf2; backdrop-filter: blur(8px);
+  padding: 8px 14px; font-size: 12px; letter-spacing: .05em; white-space: nowrap;
+  box-shadow: 0 4px 16px #22201e1f; transition: background .2s, box-shadow .2s;
+}
+.hotspot:after {
+  content: ""; position: absolute; left: 50%; bottom: -14px;
+  width: 1px; height: 13px; background: var(--wood);
+}
+.hotspot:before {
+  content: ""; position: absolute; left: calc(50% - 3px); bottom: -18px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--cinnabar); box-shadow: 0 0 0 3px #a6342933;
+}
+.hotspot:hover { background: #ffffff; box-shadow: 0 5px 22px #22201e33; }
+.hotspot .door-symbol { margin-right: 6px; color: var(--cinnabar); }
+
+.walk-controls {
+  position: absolute; left: 24px; bottom: 80px;
+  display: grid; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(2, 38px);
+  gap: 4px; pointer-events: auto; user-select: none; touch-action: none;
+}
+.walk-controls button {
+  border: 1px solid #bfb199; background: #faf6ebf2; border-radius: 4px;
+  font: 17px Georgia, serif; color: var(--ink);
+  touch-action: none; box-shadow: 0 2px 10px #22201e16;
+}
+.walk-controls button[data-walk=forward] { grid-column: 2; }
+.walk-controls button[data-walk=left] { grid-column: 1; grid-row: 2; }
+.walk-controls button[data-walk=backward] { grid-column: 2; grid-row: 2; }
+.walk-controls button[data-walk=right] { grid-column: 3; grid-row: 2; }
+.walk-controls button.pressed, .walk-controls button:active { background: var(--cinnabar); color: #fffaf0; }
+.walk-controls span { grid-column: 1 / 4; text-align: center; color: var(--muted); font: 11px "PingFang SC", sans-serif; }
+
+.room-fade {
+  position: fixed; inset: 0; z-index: 12; background: var(--xuan);
+  opacity: 0; pointer-events: none;
+}
+.room-fade.busy { pointer-events: auto; }
+
+/* Thread-bound Ancient Book & Scroll Dialogs */
+dialog {
+  padding: 0; border: 0; background: #f8f3e6; color: var(--ink);
+  border-radius: 3px 10px 10px 3px;
+  border-left: 14px solid var(--wood);
+  width: 640px; max-width: 94vw; max-height: 90vh; overflow: auto;
+  box-shadow: 0 25px 90px #1814104d, inset 8px 0 18px #6b4c3518;
+}
+dialog::backdrop { background: #1c191670; backdrop-filter: blur(5px); }
+.card-body {
+  padding: 32px 38px; position: relative;
+  background-image: repeating-linear-gradient(0deg, transparent 0, transparent 31px, #b8a88d22 31px, #b8a88d22 32px);
+}
+.card-tag {
+  display: inline-block; padding: 2px 8px; border: 1px solid var(--cinnabar);
+  font: 600 12px "Songti SC", serif; color: var(--cinnabar); letter-spacing: .12em;
+}
+.card-body h2 {
+  font: 400 24px/1.4 "Songti SC", "STSong", serif;
+  margin: 12px 0 14px; letter-spacing: .06em;
+}
+.card-body p {
+  font: 14px/1.9 "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #3d3832; margin: 0 0 14px;
+}
+.close-btn {
+  position: absolute; right: 16px; top: 14px;
+  background: none; border: 0; color: var(--muted); font-size: 24px;
+}
+.card-action {
+  border: 1px solid #82241b; background: var(--cinnabar); color: #fffaf0;
+  border-radius: 4px; padding: 8px 20px; font-size: 13px; letter-spacing: .08em; margin-top: 6px;
+}
+.card-action.secondary {
+  background: var(--xuan-light); color: var(--ink); border-color: #b5a992; margin-right: 8px;
+}
+
+.tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 14px; }
+.tab-row button {
+  border: 1px solid #bfb199; background: var(--xuan-light); color: var(--ink);
+  border-radius: 3px; padding: 6px 14px; font-size: 13px;
+}
+.tab-row button[aria-pressed=true] {
+  background: var(--cinnabar); border-color: #82241b; color: #fffaf0;
+}
+
+/* Canvas Artwork Preview Box (Calligraphy / Painting / Seal / Four-Arts) */
+.art-stage {
+  background: #fbf8ef; border: 1px solid #cfc4ae; border-radius: 4px;
+  padding: 12px; margin: 10px 0 14px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.art-stage canvas {
+  max-width: 100%; height: auto; display: block; margin: 0 auto;
+  border: 1px solid #dfd5c2; cursor: zoom-in; transition: transform .25s;
+}
+.art-stage canvas.zoomed, .art-stage img.zoomed {
+  cursor: zoom-out; transform: scale(1.75); transform-origin: center center;
+}
+.art-stage img, .compare-card img {
+  max-width: 100%; max-height: 360px; height: auto; display: block; margin: 0 auto;
+  border: 1px solid #dfd5c2; transition: transform .25s; object-fit: contain;
+}
+.art-stage img { cursor: zoom-in; }
+.upload-empty {
+  border: 1.5px dashed #b5a992; border-radius: 4px; padding: 36px 16px;
+  color: var(--muted); font: 13px/1.8 "PingFang SC", sans-serif;
+  background: #f6f0e2; cursor: pointer;
+}
+.upload-empty strong { display: block; font: 600 15px "Songti SC", serif; color: var(--wood); margin-bottom: 4px; }
+.upload-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.stamp-print img { max-width: 74px; max-height: 74px; object-fit: contain; mix-blend-mode: multiply; }
+.compare-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 14px;
+}
+.compare-card {
+  background: #fbf8ef; border: 1px solid #cfc4ae; padding: 10px; text-align: center; border-radius: 4px;
+}
+.compare-card h4 { margin: 0 0 8px; font: 600 13px "Songti SC", serif; color: var(--wood); }
+.compare-card canvas { width: 100%; height: auto; display: block; border: 1px solid #dfd5c2; }
+
+/* Virtual Seal Station */
+.seal-station {
+  background: #f1eadb; border: 1px solid #cfc4ae; border-radius: 4px;
+  padding: 16px; margin: 12px 0 16px; text-align: center;
+}
+.xuan-pad {
+  width: 220px; height: 140px; margin: 0 auto 12px;
+  background: #fbf8ef; border: 1px solid #d5cab4; border-radius: 3px;
+  display: grid; place-items: center; box-shadow: inset 0 0 18px #d7ccb744;
+}
+.stamp-print {
+  width: 82px; height: 82px; border: 3px solid var(--cinnabar);
+  border-radius: 3px; display: grid; place-items: center;
+  color: var(--cinnabar); font: 700 22px/1.15 "Songti SC", "SimSun", serif;
+  letter-spacing: 2px; opacity: 0; transform: scale(1.35);
+  transition: opacity .22s ease-out, transform .22s cubic-bezier(.2,.8,.3,1);
+}
+.stamp-print.zhuchen { background: transparent; color: var(--cinnabar); }
+.stamp-print.baiven { background: var(--cinnabar); color: #fbf8ef; }
+.stamp-print.stamped { opacity: .92; transform: scale(1) rotate(-2deg); }
+
+/* Quiz */
+.quiz-box { background: #f1eadb; border: 1px solid #cfc4ae; border-radius: 4px; padding: 16px; margin: 12px 0; }
+.quiz-q { font: 600 15px/1.6 "Songti SC", serif; margin: 0 0 12px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opts button {
+  text-align: left; border: 1px solid #c5b9a2; background: var(--xuan-light);
+  border-radius: 4px; padding: 10px 14px; font: 13px "PingFang SC", sans-serif; color: var(--ink);
+}
+.quiz-opts button:hover:not(:disabled) { background: #e8e0cf; }
+.quiz-opts button.correct { border-color: var(--azurite); background: #dfece3; color: #1e3b2c; }
+.quiz-opts button.wrong { border-color: var(--cinnabar); background: #f5dfdc; color: #7a2018; }
+.quiz-feedback { font: 12.5px/1.7 "PingFang SC", sans-serif; color: var(--muted); margin-top: 10px; min-height: 20px; }
+
+.exit {
+  position: fixed; inset: 0; z-index: 30; background: #efe9dc;
+  display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .8s;
+}
+.leaving .exit { opacity: 1; pointer-events: auto; }
+.exit p { font: 22px "Songti SC", "SimSun", serif; letter-spacing: .16em; }
+.error {
+  position: fixed; inset: 0; background: var(--xuan); z-index: 40;
+  display: grid; place-content: center; text-align: center; padding: 25px;
+}
+.error button {
+  border: 1px solid var(--cinnabar); background: white; border-radius: 4px;
+  padding: 10px 20px; color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  #world { width: 100%; height: 75%; top: 2%; }
+  .choice { left: 6%; top: auto; bottom: 7%; width: 88%; max-width: none; text-align: center; }
+  .choices { justify-content: center; }
+  .caption { display: none; }
+  .hint { left: 0; bottom: 32%; width: 100%; text-align: center; }
+  .signature { bottom: 2%; right: 0; width: 100%; text-align: center; }
+  .entering #world { height: 100%; top: 0; }
+  .walk-controls { left: 15px; bottom: 145px; }
+  .view-controls { bottom: 52px; max-width: 96vw; }
+  .room-help { bottom: 24px; }
+  .compare-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after { animation: none !important; transition-duration: .01ms !important; }
+  .hint { display: none; }
+}
+  </style>
+</head>
+<body>
+<canvas id="world" aria-label="杭州西泠印社原型江南园林三维微缩场景"></canvas>
+<header class="brand">
+  <span class="seal-badge" aria-hidden="true">西泠</span>
+  <div>西泠印社 · 吴昌硕<small>孤山江南园林微缩展馆</small></div>
+</header>
+<div class="weather">❖ &nbsp;西湖孤山 · 诗书画印</div>
+<div class="caption"><h1>金石有声，湖山入印。</h1><p>依孤山坡地而筑，经石牌坊与月洞门入园，漫游七重文人空间。</p></div>
+<div class="hint">轻轻拖动，环赏孤山园林</div>
+<section class="choice" aria-labelledby="question" aria-hidden="true">
+  <span class="seal-mark">天下第一名社</span>
+  <h2 id="question">是否步入<br>西泠印社园林？</h2>
+  <p>序厅 · 印石庭院 · 石鼓碑廊 · 花木画园 · 中央展厅 · 传承区 · 尾厅</p>
+  <div class="choices"><button id="yes" disabled>入园</button><button id="no" disabled>暂别</button></div>
+</section>
+<div class="signature">诗书画印 · 四绝合璧</div>
+
+<div class="loading" role="status" aria-label="西泠园林正在加载">
+  <div class="load-inner">
+    <div class="load-seal" aria-hidden="true">西泠</div>
+    <h2>西泠印社</h2>
+    <p>阶梯坡地、月洞门与水墨画卷正在落成。</p>
+    <div class="track" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div></div>
+    <div class="load-meta"><span id="load-label">唤醒孤山石径</span><span id="percent">0%</span></div>
+  </div>
+</div>
+<p class="transition-note" aria-live="polite">月洞门轻启，请入序厅。</p>
+<button id="skip" class="skip" hidden>直接入园</button>
+
+<section id="house-hud" class="house-hud" hidden aria-label="展区导览">
+  <header class="house-header">
+    <div><span class="house-sign">西泠印社</span><p class="breadcrumb">江南园林 / <span id="room-name">1. 入口序厅</span></p></div>
+    <nav>
+      <button id="room-map" aria-expanded="false" aria-controls="room-menu">七大展区导览</button>
+      <button id="to-central">中央综合展厅</button>
+      <button id="to-island">回到孤山外景</button>
+    </nav>
+    <nav class="room-menu" id="room-menu" hidden aria-label="选择展区">
+      <button data-room="entrance">1. 入口序厅 · 吴昌硕与印社</button>
+      <button data-room="seal">2. 篆刻区 · 印石庭院</button>
+      <button data-room="calligraphy">3. 书法区 · 石鼓碑廊</button>
+      <button data-room="painting">4. 绘画区 · 花木画园</button>
+      <button data-room="central">5. 中央综合展厅 · 诗书画印</button>
+      <button data-room="heritage">6. 艺术传承区 · 影响与地位</button>
+      <button data-room="epilogue">7. 尾厅 · 互动问答与总结</button>
+    </nav>
+  </header>
+  <div id="hotspots" class="hotspots"></div>
+  <div id="walk-controls" class="walk-controls" role="group" aria-label="走动控制" hidden>
+    <button data-walk="forward" aria-label="向前走">↑</button>
+    <button data-walk="left" aria-label="向左走">←</button>
+    <button data-walk="backward" aria-label="向后走">↓</button>
+    <button data-walk="right" aria-label="向右走">→</button>
+    <span>走动</span>
+  </div>
+  <div class="view-controls" aria-label="视角控制">
+    <div class="view-modes">
+      <button id="mini-view" aria-pressed="false">微缩视角</button>
+      <button id="pan-view" aria-pressed="true">自由走动</button>
+    </div>
+    <span class="control-separator"></span>
+    <button id="zoom-out" disabled aria-label="拉远视角">−</button>
+    <button id="zoom-in" disabled aria-label="拉近视角">＋</button>
+    <button id="reset-view" aria-label="重置视角">↺</button>
+  </div>
+  <p class="room-help" id="room-help">WASD 走动 · 拖动转向 · 点击展门切换空间</p>
+</section>
+<div class="room-fade" id="room-fade" aria-hidden="true"></div>
+
+<dialog id="inspect-dialog" aria-labelledby="inspect-title">
+  <article class="card-body">
+    <button class="close-btn" id="inspect-close" aria-label="关闭">×</button>
+    <span class="card-tag" id="inspect-tag">西泠展陈</span>
+    <h2 id="inspect-title">展品详情</h2>
+    <p id="inspect-body"></p>
+    <button class="card-action" id="inspect-ok">合上典籍</button>
+  </article>
+</dialog>
+
+<input type="file" id="art-file-input" accept="image/*" hidden>
+
+<dialog id="seal-dialog" aria-labelledby="seal-title">
+  <article class="card-body">
+    <button class="close-btn" id="seal-close" aria-label="关闭">×</button>
+    <span class="card-tag">2. 篆刻区 · 印谱与虚拟钤印</span>
+    <h2 id="seal-title">上传印章图 · 宣纸钤印</h2>
+    <div class="seal-station">
+      <div class="tab-row" role="group" aria-label="选择印章槽位">
+        <button data-seal-slot="seal_1" aria-pressed="true">印章展位 ①</button>
+        <button data-seal-slot="seal_2" aria-pressed="false">印章展位 ②</button>
+        <button data-seal-slot="seal_3" aria-pressed="false">印章展位 ③</button>
+      </div>
+      <div class="xuan-pad">
+        <div id="stamp-print" class="stamp-print">
+          <span style="font-size:12px;color:#7e7668;">未上传印章</span>
+        </div>
+      </div>
+      <div class="upload-bar">
+        <button class="card-action secondary" id="upload-seal-btn">上传印章图片</button>
+        <button class="card-action secondary" id="clear-stamp">换一张宣纸</button>
+        <button class="card-action" id="do-stamp">蘸泥钤印</button>
+      </div>
+    </div>
+    <p id="seal-works-note">点击「上传印章图片」选择本地印章或印蜕图片，上传后将同步展示在印石庭院墙面并可用于宣纸钤印。</p>
+  </article>
+</dialog>
+
+<dialog id="shigu-dialog" aria-labelledby="shigu-title">
+  <article class="card-body">
+    <button class="close-btn" id="shigu-close" aria-label="关闭">×</button>
+    <span class="card-tag">3. 书法区 · 石鼓碑廊</span>
+    <h2 id="shigu-title">书法碑帖对照展示（自定义上传）</h2>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>碑帖 / 原石拓片 ①</h4>
+        <div id="shigu-left-stage"></div>
+        <div class="upload-bar"><button class="card-action secondary" id="upload-shigu-left">上传图片 ①</button></div>
+      </div>
+      <div class="compare-card">
+        <h4>书法临本 / 作品 ②</h4>
+        <div id="shigu-right-stage"></div>
+        <div class="upload-bar"><button class="card-action secondary" id="upload-shigu-right">上传图片 ②</button></div>
+      </div>
+    </div>
+    <p>上传的碑帖与书法作品将自动同步至三维碑廊墙面，便于并置对照笔法与结体。</p>
+  </article>
+</dialog>
+
+<dialog id="paint-dialog" aria-labelledby="paint-title">
+  <article class="card-body">
+    <button class="close-btn" id="paint-close" aria-label="关闭">×</button>
+    <span class="card-tag" id="paint-tag">4. 绘画区 · 花木画园</span>
+    <h2 id="paint-title">写意花卉画卷展示</h2>
+    <div class="art-stage" id="paint-stage"></div>
+    <p id="paint-desc"></p>
+    <div class="upload-bar">
+      <button class="card-action secondary" id="upload-paint-btn">上传 / 更换作品图片</button>
+      <button class="card-action" id="paint-zoom-btn">放大作品局部</button>
+    </div>
+  </article>
+</dialog>
+
+<dialog id="fourarts-dialog" aria-labelledby="fourarts-title">
+  <article class="card-body">
+    <button class="close-btn" id="fourarts-close" aria-label="关闭">×</button>
+    <span class="card-tag">5. 中央综合展厅 · 核心展陈</span>
+    <h2 id="fourarts-title">诗书画印四绝综合展示（自定义上传）</h2>
+    <div class="tab-row">
+      <button data-four="all" aria-pressed="true">完整作品</button>
+      <button data-four="paint" aria-pressed="false">① 绘画部分</button>
+      <button data-four="poem" aria-pressed="false">② 题款与诗</button>
+      <button data-four="seal" aria-pressed="false">③ 印章部分</button>
+    </div>
+    <div class="art-stage" id="fourarts-stage"></div>
+    <p id="fourarts-desc"></p>
+    <div class="upload-bar">
+      <button class="card-action" id="upload-fourarts-btn">上传当前部分图片</button>
+    </div>
+  </article>
+</dialog>
+
+<dialog id="quiz-dialog" aria-labelledby="quiz-title">
+  <article class="card-body">
+    <button class="close-btn" id="quiz-close" aria-label="关闭">×</button>
+    <span class="card-tag">7. 尾厅 · 互动问答与总结</span>
+    <h2 id="quiz-title">西泠印社文化小测</h2>
+    <div class="quiz-box">
+      <p class="quiz-q" id="quiz-q"></p>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <p class="quiz-feedback" id="quiz-feedback"></p>
+    </div>
+    <button class="card-action" id="quiz-next" hidden>下一题 →</button>
+  </article>
+</dialog>
+
+<div class="exit"><p>山水清音，后会有期。</p></div>
+<div class="error" id="error" hidden><h2>西泠园林暂时没能打开</h2><p id="error-message"></p><button onclick="location.reload()">重新打开</button></div>
+<script>addEventListener('error',function(e){var el=document.getElementById('error'),msg=document.getElementById('error-message');if(el&&el.hidden){el.hidden=false;msg.textContent='页面运行出错：'+(e.message||'请使用开启硬件加速的 Chrome / Edge 浏览器打开。');}});</script>
+<script>
+/* Procedural WebGL Engine + Terraced Gushan Xiling Exterior + Dynamic Canvas Art Textures */
+window.Garden = (() => {
+  'use strict';
+  const canvas = document.querySelector('#world');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false }) || canvas.getContext('experimental-webgl', { antialias: true, alpha: false });
+  if (!gl) throw Error('请使用支持 WebGL 的浏览器，并开启硬件加速。');
+
+  const rand = (() => {
+    let s = 1904;
+    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  })();
+
+  const rgb = h => {
+    const n = parseInt(h.replace('#', ''), 16);
+    return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+  };
+
+  // Xiling Palette: 宣纸白、墨黑、朱砂红、石青绿、古木色
+  const C = {
+    wall: rgb('#f3ede0'),
+    trim: rgb('#faf6eb'),
+    tile: rgb('#2b3136'),
+    lacquer: rgb('#a63429'),
+    wood: rgb('#6b4c35'),
+    stone: rgb('#a7a397'),
+    azurite: rgb('#3f6b58'),
+    water: rgb('#538782'),
+    plum: rgb('#c95668'),
+    peony: rgb('#d87886'),
+    wisteria: rgb('#8e70ad'),
+    gold: rgb('#e8c476'),
+    dark: rgb('#22201e')
+  };
+
+  const sub = (a, b) => a.map((v, i) => v - b[i]);
+  const add = (a, b) => a.map((v, i) => v + b[i]);
+  const mul = (a, s) => a.map(v => v * s);
+  const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => { const n = Math.hypot(...a) || 1; return a.map(v => v / n); };
+
+  function multiply(a, b) {
+    const r = new Float32Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let row = 0; row < 4; row++)
+        for (let k = 0; k < 4; k++) r[c * 4 + row] += a[k * 4 + row] * b[c * 4 + k];
+    return r;
+  }
+  function lookAt(eye, target) {
+    const z = norm(sub(eye, target)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]);
+  }
+  function perspective(fov, aspect) {
+    const f = 1 / Math.tan(fov / 2), n = .06, far = 110;
+    return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + n) / (n - far), -1, 0, 0, 2 * far * n / (n - far), 0]);
+  }
+  function ortho(l, r, b, t, n, f) {
+    return new Float32Array([2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1]);
+  }
+
+  const identity = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  function doorMatrix(a) {
+    const c = Math.cos(a), s = Math.sin(a), x = -.44, z = .82;
+    return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x - c * x - s * z, 0, z + s * x - c * z, 1]);
+  }
+
+  let geometry = [], doors = [], active = geometry;
+  function vertex(p, n, c, k = 0) { active.push(...p, ...n, ...c, k); }
+  function tri(a, b, c, color, k = 0) {
+    const n = norm(cross(sub(b, a), sub(c, a)));
+    vertex(a, n, color, k); vertex(b, n, color, k); vertex(c, n, color, k);
+  }
+  function quad(a, b, c, d, color, k = 0) { tri(a, b, c, color, k); tri(a, c, d, color, k); }
+  function box(x, y, z, w, h, d, c, k = 0) {
+    const a = x - w / 2, b = x + w / 2, l = y - h / 2, u = y + h / 2, n = z - d / 2, f = z + d / 2;
+    quad([a, l, f], [b, l, f], [b, u, f], [a, u, f], c, k);
+    quad([b, l, n], [a, l, n], [a, u, n], [b, u, n], c, k);
+    quad([b, l, f], [b, l, n], [b, u, n], [b, u, f], c, k);
+    quad([a, l, n], [a, l, f], [a, u, f], [a, u, n], c, k);
+    quad([a, u, f], [b, u, f], [b, u, n], [a, u, n], c, k);
+    quad([a, l, n], [b, l, n], [b, l, f], [a, l, f], c, k);
+  }
+  function sphere(x, y, z, rx, ry, rz, c, k = 0, slices = 8, rings = 5) {
+    const point = (i, j) => {
+      const u = i / slices * Math.PI * 2, v = j / rings * Math.PI;
+      return [x + Math.cos(u) * Math.sin(v) * rx, y + Math.cos(v) * ry, z + Math.sin(u) * Math.sin(v) * rz];
+    };
+    for (let j = 0; j < rings; j++)
+      for (let i = 0; i < slices; i++) {
+        const a = point(i, j), b = point(i + 1, j), cc = point(i + 1, j + 1), d = point(i, j + 1);
+        for (const p of [a, b, cc, a, cc, d])
+          vertex(p, norm([(p[0] - x) / rx ** 2, (p[1] - y) / ry ** 2, (p[2] - z) / rz ** 2]), c, k);
+      }
+  }
+  function rod(a, b, r, c, sides = 7, r2 = r) {
+    const axis = norm(sub(b, a));
+    const u = norm(cross(axis, Math.abs(axis[1]) > .95 ? [1, 0, 0] : [0, 1, 0]));
+    const v = cross(axis, u);
+    for (let i = 0; i < sides; i++) {
+      const point = (p, k, rr) => add(p, add(mul(u, Math.cos(k / sides * Math.PI * 2) * rr), mul(v, Math.sin(k / sides * Math.PI * 2) * rr)));
+      const p = point(a, i, r), q = point(a, i + 1, r), s = point(b, i + 1, r2), t = point(b, i, r2);
+      quad(p, q, s, t, c); tri(a, q, p, c); tri(b, t, s, c);
+    }
+  }
+  function cylinder(x, y, z, r, h, c, sides = 32, r2 = r) {
+    rod([x, y - h / 2, z], [x, y + h / 2, z], r, c, sides, r2);
+  }
+  function arch(x, y, z, w, h, c, side = false) {
+    const r = w / 2, cy = y + h - r;
+    const point = (u, v) => side ? [x, v, z + u] : [x + u, v, z];
+    const pts = [point(-r, y), point(r, y), point(r, cy)];
+    for (let i = 1; i <= 20; i++) {
+      const a = i / 20 * Math.PI;
+      pts.push(point(Math.cos(a) * r, cy + Math.sin(a) * r));
+    }
+    for (let i = 1; i < pts.length - 1; i++) tri(pts[0], pts[i], pts[i + 1], c);
+  }
+  function archFrame(x, y, z, w, h, c, side = false, thick = .075) {
+    const r = w / 2, cy = y + h - r;
+    const point = (u, v) => side ? [x, v, z + u] : [x + u, v, z];
+    rod(point(-r, y), point(-r, cy), thick, c);
+    rod(point(r, y), point(r, cy), thick, c);
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI, b = (i + 1) / 24 * Math.PI;
+      rod(point(Math.cos(a) * r, cy + Math.sin(a) * r), point(Math.cos(b) * r, cy + Math.sin(b) * r), thick, c, 6);
+    }
+  }
+  function windowLattice(x, y, z, w, h, side = false) {
+    arch(x, y, z, w, h, C.dark, side);
+    arch(x + (side ? .015 : 0), y + .06, z + (side ? 0 : .015), w - .12, h - .12, rgb('#849d97'), side);
+    archFrame(x, y, z + (side ? 0 : .05), w, h, C.wood, side, .085);
+    const pt = (u, v) => side ? [x + .06, v, z + u] : [x + u, v, z + .09];
+    for (const u of [-w * .22, 0, w * .22]) rod(pt(u, y + .04), pt(u, y + h - .25), .024, C.wood, 5);
+    for (const hh of [.55, 1.15]) if (hh < h - .28) rod(pt(-w / 2 + .08, y + hh), pt(w / 2 - .08, y + hh), .024, C.wood, 5);
+  }
+  function pot(x, y, z, r = .25, h = .45, tint = '#8a7a64') {
+    cylinder(x, y + h / 2, z, r * .72, h, rgb(tint), 12, r);
+    cylinder(x, y + h - .025, z, r * 1.06, .08, rgb(tint), 14);
+    for (let i = 0; i < 6; i++) {
+      const a = rand() * 6.28, tx = x + Math.cos(a) * r * 1.2, ty = y + h + .25 + rand() * .35, tz = z + Math.sin(a) * r * 1.2;
+      rod([x, y + h, z], [tx, ty, tz], .012, C.azurite, 5);
+      sphere(tx, ty, tz, r * .5, r * .3, r * .35, rgb(['#3f6b58', '#4e7d67', '#6c9278'][i % 3]), 1, 7, 4);
+    }
+  }
+  function bush(x, y, z, r = .5) {
+    for (let i = 0; i < 6; i++) {
+      const a = rand() * 6.28;
+      sphere(x + Math.cos(a) * r * .5, y + rand() * r * .35, z + Math.sin(a) * r * .5, r * .44, r * .36, r * .44, rgb(['#3b614b', '#4d7359', '#678a6c'][i % 3]), 1, 8, 5);
+    }
+  }
+  function tree(x, y, z, height = 4.2, r = 1.3) {
+    const bark = rgb('#5c4636');
+    rod([x, y, z], [x + .25, y + height * .55, z - .1], .13, bark, 8, .08);
+    rod([x + .25, y + height * .55, z - .1], [x - .1, y + height * .82, z + .1], .08, bark, 7, .04);
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.3, bx = x + Math.cos(a) * r * .65, bz = z + Math.sin(a) * r * .65, by = y + height * (.55 + (i % 3) * .13);
+      rod([x + .15, by - .3, z], [bx, by, bz], .045, bark, 6, .02);
+      sphere(bx, by + .12, bz, .68, .22, .58, rgb(['#2f5440', '#3d664f', '#4c755b'][i % 3]), 1, 9, 5);
+    }
+    sphere(x - .1, y + height * .88, z + .1, .85, .28, .75, rgb('#355c47'), 1, 10, 5);
+  }
+  function plumTree(x, y, z, height = 3.2, r = 1.0) {
+    const bark = rgb('#4a372d');
+    rod([x, y, z], [x - .18, y + height * .6, z + .12], .09, bark, 7, .045);
+    for (let i = 0; i < 16; i++) {
+      const a = rand() * 6.28, rr = rand() * r, yy = y + height * (.45 + rand() * .48);
+      const px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr;
+      rod([x - .1, y + height * .5, z], [px, yy, pz], .02, bark, 5, .008);
+      sphere(px, yy, pz, .13, .1, .13, rgb(i % 3 ? '#c95668' : '#e07a8a'), 1, 6, 4);
+    }
+  }
+  function bamboo(x, y, z, count = 5, h = 2.8) {
+    for (let i = 0; i < count; i++) {
+      const bx = x + (i - count / 2) * .22, bz = z + Math.sin(i * 1.7) * .25;
+      rod([bx, y, bz], [bx + .06, y + h, bz], .032, rgb('#507855'), 6, .026);
+      sphere(bx + .14, y + h * .75, bz, .22, .08, .12, rgb('#3f6b58'), 1, 6, 4);
+      sphere(bx - .06, y + h * .92, bz + .08, .2, .08, .12, rgb('#538064'), 1, 6, 4);
+    }
+  }
+  function flowers(x, y, z, r) {
+    bush(x, y, z, r);
+    for (let i = 0; i < 10; i++) {
+      const a = rand() * 6.28, rr = rand() * r;
+      sphere(x + Math.cos(a) * rr, y + r * .48 + rand() * .16, z + Math.sin(a) * rr, .09, .065, .09, rgb(['#d87886', '#f2e8dc', '#c95668'][i % 3]), 1, 7, 4);
+    }
+  }
+  function railing(a, b, y, h = .74) {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (let i = 0, n = Math.ceil(length / .28); i <= n; i++) {
+      const f = i / n;
+      rod([a[0] + (b[0] - a[0]) * f, y, a[1] + (b[1] - a[1]) * f], [a[0] + (b[0] - a[0]) * f, y + h, a[1] + (b[1] - a[1]) * f], i === 0 || i === n ? .038 : .02, C.wood, 5);
+    }
+    for (const hh of [.18, h]) rod([a[0], y + hh, a[1]], [b[0], y + hh, b[1]], .028, C.lacquer, 6);
+  }
+  function reflectFrom(start, axis) {
+    for (let i = start; i < active.length; i += 10) {
+      active[i + axis] *= -1; active[i + 3 + axis] *= -1;
+    }
+  }
+
+  // Helper: Procedural Gushan Mountain Terrain & Dense Forest Diorama
+  function gushanHeight(x, z) {
+    // Broad mountain mass rising from front/right West Lake up to back-left summit
+    const dRidge = Math.hypot((x + 1.0) * .52, (z + 2.1) * .58);
+    const dPeak  = Math.hypot((x + 3.5) * .78, (z + 3.5) * .78);
+    const dEast  = Math.hypot((x - 2.9) * .75, (z + 3.3) * .80);
+    const dWest  = Math.hypot((x + 5.1) * .72, (z - 0.3) * .68);
+    const dMid   = Math.hypot((x + 0.1) * .62, (z + 0.2) * .65);
+    let h = 2.25 * Math.exp(-dRidge * dRidge * .11)
+          + 2.10 * Math.exp(-dPeak * dPeak * .26)
+          + 1.35 * Math.exp(-dEast * dEast * .24)
+          + 1.25 * Math.exp(-dWest * dWest * .22)
+          + 1.15 * Math.exp(-dMid * dMid * .16);
+
+    // Smoothly carve ascending path from Stone Paifang (z=5.4, y=0.06) -> Moon Gate (z=2.95, y=0.82) -> Seal Society Terrace (z=-0.35, y=1.65)
+    const pathMask = Math.exp(-Math.pow(x / 1.05, 2)) * (z > -0.2 && z < 6.0 ? 1 : 0);
+    const pathTarget = Math.max(.05, 1.65 - Math.max(0, z - .6) * .33);
+    h = h * (1 - pathMask * .72) + pathTarget * (pathMask * .72);
+
+    // Mountain terrace pad for Seal Society hall (x in [-1.6, 1.6], z in [-1.5, 0.9]) at y = 1.65
+    const pad = Math.exp(-Math.pow(Math.max(0, Math.abs(x) - 1.35), 2) * 2.2 - Math.pow(Math.max(0, Math.abs(z + .35) - 1.05), 2) * 2.2);
+    h = h * (1 - pad * .88) + 1.65 * (pad * .88);
+
+    // Lakeside peninsula for Jian Pavilion around (4.7, 0.4)
+    const dJian = Math.hypot((x - 4.7) * .85, (z - .4) * .85);
+    h = Math.max(h, .32 * Math.exp(-dJian * dJian * .45));
+
+    // West Lake water basin in front-right & front-east
+    const lakeDist = (x - 1.1) * .62 + (z - 1.2) * .78;
+    const lakeMask = Math.max(0, Math.min(1, lakeDist * .42));
+    // Keep entry plaza around (x in [-1.4, 1.4], z in [4.2, 6.2]) above water
+    const plaza = Math.exp(-Math.pow(Math.max(0, Math.abs(x) - 1.1), 2) * 1.2 - Math.pow(Math.max(0, Math.abs(z - 5.2) - 1.0), 2) * 1.2);
+    const jianIsland = Math.exp(-dJian * dJian * .75);
+    const finalLake = lakeMask * (1 - plaza) * (1 - jianIsland);
+    h = h * (1 - finalLake * .94) - .58 * finalLake;
+    return h;
+  }
+
+  function buildTerrain() {
+    const N = 40, S = 15.0, half = S / 2;
+    const step = S / N;
+    const heights = [];
+    for (let i = 0; i <= N; i++) {
+      heights[i] = [];
+      for (let j = 0; j <= N; j++) {
+        heights[i][j] = gushanHeight(-half + i * step, -half + j * step);
+      }
+    }
+    const g1 = rgb('#4f744a'), g2 = rgb('#5d8255'), g3 = rgb('#3f623e'), g4 = rgb('#6c8f60'), rockC = rgb('#8a887e');
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const x0 = -half + i * step, x1 = x0 + step;
+        const z0 = -half + j * step, z1 = z0 + step;
+        const y00 = heights[i][j], y10 = heights[i + 1][j], y11 = heights[i + 1][j + 1], y01 = heights[i][j + 1];
+        if (Math.max(y00, y10, y11, y01) < -0.38) continue;
+        const avgY = (y00 + y10 + y11 + y01) * .25;
+        const slope = Math.max(Math.abs(y10 - y00), Math.abs(y01 - y00));
+        const col = slope > .30 ? rockC : (avgY > 2.6 ? g3 : (avgY > 1.4 ? ((i + j) % 2 ? g1 : g3) : ((i + j) % 2 ? g2 : g4)));
+        quad([x0, y00, z0], [x0, y01, z1], [x1, y11, z1], [x1, y10, z0], col);
+      }
+    }
+  }
+
+  // Lightweight lush forest tree for dense mountain groves
+  function forestTree(x, y, z, h = 2.6, r = .85, style = 0) {
+    const bark = rgb('#523d2e');
+    rod([x, y - .05, z], [x + .08, y + h * .55, z - .05], .075, bark, 6, .04);
+    if (style === 0) {
+      // Jiangnan Pine / Cypress layered pads
+      const cols = ['#284f39', '#335d44', '#3f6c4f'];
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.57 + (x + z) * .5;
+        const bx = x + Math.cos(a) * r * .36, bz = z + Math.sin(a) * r * .36, by = y + h * (.46 + i * .12);
+        rod([x + .05, by - .18, z], [bx, by, bz], .03, bark, 5, .015);
+        sphere(bx, by + .08, bz, r * .62, r * .24, r * .58, rgb(cols[i % 3]), 1, 6, 4);
+      }
+      sphere(x, y + h * .92, z, r * .72, r * .28, r * .68, rgb('#2f5940'), 1, 7, 4);
+    } else if (style === 1) {
+      // Lush Broadleaf / Camphor multi-crown
+      const cols = ['#3b6647', '#4b7854', '#5c8a62', '#31583e'];
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.6 + x;
+        const bx = x + Math.cos(a) * r * .34, bz = z + Math.sin(a) * r * .34, by = y + h * (.58 + (i % 2) * .16);
+        sphere(bx, by, bz, r * .56, r * .46, r * .56, rgb(cols[i % 4]), 1, 6, 4);
+      }
+      sphere(x, y + h * .85, z, r * .62, r * .52, r * .62, rgb('#44704f'), 1, 7, 4);
+    } else {
+      // Flowering Red Plum
+      for (let i = 0; i < 9; i++) {
+        const a = rand() * 6.28, rr = (.25 + rand() * .75) * r, yy = y + h * (.48 + rand() * .45);
+        const px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr;
+        rod([x, y + h * .45, z], [px, yy, pz], .016, bark, 4, .007);
+        sphere(px, yy, pz, .13, .1, .13, rgb(i % 3 ? '#c95668' : '#e07a8a'), 1, 5, 4);
+      }
+    }
+  }
+
+  // Dense bamboo grove cluster
+  function bambooGrove(x, y, z, count = 7, h = 2.6) {
+    for (let i = 0; i < count; i++) {
+      const a = i * 2.399 + x, rr = .12 + (i / count) * .55;
+      const bx = x + Math.cos(a) * rr, bz = z + Math.sin(a) * rr;
+      const bh = h * (.82 + (i % 3) * .14);
+      rod([bx, y - .05, bz], [bx + .06, y + bh, bz + .04], .024, rgb('#4e7a52'), 5, .016);
+      sphere(bx + .1, y + bh * .78, bz, .22, .09, .18, rgb('#3c6848'), 1, 5, 4);
+      sphere(bx - .05, y + bh * .95, bz + .05, .24, .1, .2, rgb('#54845e'), 1, 5, 4);
+    }
+  }
+
+  // True circular Moon Gate cutout in whitewashed wall
+  function moonGateWall(x, y, z, w, h, r) {
+    const wingW = (w - r * 2.1) / 2;
+    box(x - w / 2 + wingW / 2, y + h / 2, z, wingW, h, .16, C.wall);
+    box(x + w / 2 - wingW / 2, y + h / 2, z, wingW, h, .16, C.wall);
+    const cy = y + r + .12;
+    const segs = 22;
+    for (let i = 0; i < segs; i++) {
+      const a0 = i / segs * Math.PI * 2, a1 = (i + 1) / segs * Math.PI * 2;
+      const ix0 = x + Math.cos(a0) * r, iy0 = cy + Math.sin(a0) * r;
+      const ix1 = x + Math.cos(a1) * r, iy1 = cy + Math.sin(a1) * r;
+      const ox0 = x + Math.max(-r * 1.08, Math.min(r * 1.08, Math.cos(a0) * r * 1.6));
+      const oy0 = Math.max(y, Math.min(y + h, cy + Math.sin(a0) * r * 1.6));
+      const ox1 = x + Math.max(-r * 1.08, Math.min(r * 1.08, Math.cos(a1) * r * 1.6));
+      const oy1 = Math.max(y, Math.min(y + h, cy + Math.sin(a1) * r * 1.6));
+      quad([ix0, iy0, z + .08], [ox0, oy0, z + .08], [ox1, oy1, z + .08], [ix1, iy1, z + .08], C.wall);
+      quad([ix1, iy1, z - .08], [ox1, oy1, z - .08], [ox0, oy0, z - .08], [ix0, iy0, z - .08], C.wall);
+      rod([ix0, iy0, z], [ix1, iy1, z], .045, C.wood, 6);
+    }
+    box(x, y + h + .07, z, w + .2, .12, .28, C.tile);
+  }
+
+  // EXTERIOR: Blender Architectural Visualization Diorama — Lush Forested Gushan Mountain & Xiling Seal Society
+  function makeScene() {
+    // Studio Backdrop Floor
+    box(0, -1.24, 0, 160, .05, 160, rgb('#eceae2'), 3);
+
+    // 1. Square Exhibition Diorama Base (完整方形展示底座 16.0 x 16.0)
+    box(0, -.94, 0, 16.0, .52, 16.0, rgb('#3b332b')); // Dark walnut architectural plinth
+    box(0, -.64, 0, 15.6, .12, 15.6, rgb('#b9b4a6')); // Stone inner border rim
+    // Clear Celadon-Teal West Lake Water inside the square base (k=2)
+    quad([-7.45, -.40, -7.45], [-7.45, -.40, 7.45], [7.45, -.40, 7.45], [7.45, -.40, -7.45], rgb('#4e8c86'), 2);
+
+    // 2. Landmark 1: 孤山 (Prominent Undulating Mountain Terrain)
+    buildTerrain();
+
+    // Ascending Mountain Stone Staircase from Stone Paifang -> Moon Gate -> Seal Society
+    for (let i = 0; i < 16; i++) {
+      const sz = 5.15 - i * .27;
+      const sy = gushanHeight(0, sz);
+      box(0, sy + .04, sz, 1.38, .12, .30, C.stone);
+    }
+    // Winding mountain stone steps from Seal Society terrace up to Huayan Pagoda summit
+    for (let i = 0; i < 12; i++) {
+      const t = i / 11;
+      const sx = -1.45 - t * 1.65 + Math.sin(t * 3.4) * .22;
+      const sz = -.45 - t * 2.55;
+      const sy = gushanHeight(sx, sz);
+      box(sx, sy + .06, sz, .72, .12, .38, C.stone);
+    }
+
+    // 3. Landmark 2: 石牌坊 (Stone Paifang at Mountain Foot Entry, flanked by dense forest)
+    const pfz = 5.38, pfy = gushanHeight(0, pfz);
+    for (const x of [-.92, .92]) {
+      box(x, pfy + .95, pfz, .20, 1.95, .20, C.stone);
+      box(x, pfy + .06, pfz, .34, .22, .34, rgb('#8d8a80'));
+    }
+    box(0, pfy + 1.82, pfz, 2.35, .30, .24, C.stone);
+    box(0, pfy + 2.08, pfz, 2.65, .14, .34, C.tile);
+    addSign('exterior', {
+      text: '西 泠 印 社',
+      position: [0, pfy + 1.83, pfz + .14], width: 1.82, height: .28, wall: null, color: '#22201e', fontSize: 132, bg: '#f3ede0'
+    });
+
+    // 4. Landmark 3: 月洞门 (Circular Moon Gate Halfway Up the Mountain Path)
+    const mgz = 2.95, mgy = gushanHeight(0, mgz);
+    moonGateWall(0, mgy - .02, mgz, 3.6, 1.75, .68);
+
+    // 5. 西泠印社山间院落 / 入口序厅 (Nestled ON the Mountain Terrace at y = 1.65)
+    const hy = 1.65, hz = -.35;
+    // Stone terrace plinth on mountain
+    box(0, hy - .08, hz, 3.35, .24, 2.65, C.stone);
+    // Whitewashed Jiangnan Walls (scaled to miniature mountain pavilion proportions)
+    box(0, hy + 1.05, hz - 1.05, 3.0, 2.1, .14, C.wall);
+    for (const x of [-1.43, 1.43]) box(x, hy + 1.05, hz, .14, 2.1, 2.24, C.wall);
+    for (const x of [-.95, .95]) box(x, hy + 1.05, hz + 1.05, 1.05, 2.1, .15, C.wall);
+    box(0, hy + 1.75, hz + 1.05, .92, .72, .15, C.wall);
+    for (let i = 0; i < 14; i++) {
+      const x = -.44 + i * .063, edge = Math.sqrt(Math.max(0, .44 * .44 - (x + .03) ** 2)), bottom = hy + 1.12 + edge;
+      box(x + .03, (bottom + hy + 1.48) / 2, hz + 1.05, .066, hy + 1.48 - bottom, .16, C.wall);
+    }
+    for (const x of [-1.46, 1.46]) {
+      cylinder(x, hy + 1.05, hz + 1.12, .075, 2.08, C.wood, 10);
+      cylinder(x, hy + 1.05, hz - 1.12, .075, 2.08, C.wood, 10);
+    }
+    // Upturned Jiangnan Dark-Tile Roof
+    box(0, hy + 2.12, hz, 3.35, .14, 2.55, C.wood);
+    quad([-1.92, hy + 2.18, hz + 1.38], [0, hy + 3.05, hz + 1.25], [0, hy + 3.05, hz - 1.25], [-1.92, hy + 2.18, hz - 1.38], C.tile);
+    quad([0, hy + 3.05, hz + 1.25], [1.92, hy + 2.18, hz + 1.38], [1.92, hy + 2.18, hz - 1.38], [0, hy + 3.05, hz - 1.25], C.tile);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      rod([sx * 1.55, hy + 2.20, hz + sz * 1.15], [sx * 1.98, hy + 2.36, hz + sz * 1.42], .04, C.tile, 6, .016);
+    }
+    box(0, hy + 3.09, hz, .18, .14, 2.52, C.tile);
+    tri([-1.78, hy + 2.18, hz + 1.22], [1.78, hy + 2.18, hz + 1.22], [0, hy + 3.02, hz + 1.22], C.wall);
+    tri([1.78, hy + 2.18, hz - 1.22], [-1.78, hy + 2.18, hz - 1.22], [0, hy + 3.02, hz - 1.22], C.wall);
+
+    // Lattice windows & doorway
+    windowLattice(.94, hy + .28, hz + 1.12, .72, 1.08);
+    windowLattice(-.94, hy + .28, hz + 1.12, .72, 1.08);
+    for (const z of [hz - .52, hz + .48]) windowLattice(1.50, hy + .32, z, .72, 1.05, true);
+    for (const z of [hz - .52, hz + .48]) { const at = active.length; windowLattice(1.50, hy + .32, z, .72, 1.05, true); reflectFrom(at, 0); }
+    archFrame(0, hy + .04, hz + 1.15, .92, 1.55, C.wood, false, .085);
+    box(0, hy + .75, hz - .92, 1.0, 1.5, .04, C.dark);
+
+    // Interactive Front Door (hinged at x=-0.44, z=0.82 matching doorMatrix)
+    active = doors;
+    arch(0, hy + .05, .82, .84, 1.48, C.lacquer);
+    archFrame(0, hy + .07, .83, .76, 1.40, C.wood, false, .025);
+    for (const x of [-.20, .20]) { box(x, hy + .42, .84, .30, .48, .03, C.wood); box(x, hy + .98, .84, .30, .46, .03, C.lacquer); }
+    rod([0, hy + .14, .86], [0, hy + 1.42, .86], .018, C.wood);
+    sphere(.26, hy + .75, .89, .035, .035, .035, C.gold);
+    active = geometry;
+
+    // 6. Landmark 4: 九曲桥 (Nine-Turn Zigzag Stone Bridge across West Lake Water)
+    const bridgePts = [[1.55, 4.85], [2.65, 4.35], [3.05, 3.25], [4.25, 2.85], [4.55, 1.75], [4.75, .95]];
+    for (let i = 0; i < bridgePts.length - 1; i++) {
+      const [x0, z0] = bridgePts[i], [x1, z1] = bridgePts[i + 1];
+      const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+      const len = Math.hypot(x1 - x0, z1 - z0) + .20;
+      const ang = Math.atan2(x1 - x0, z1 - z0);
+      place(mx, -.20, mz, ang, () => {
+        box(0, 0, 0, .68, .11, len, C.stone);
+        for (const sx of [-.29, .29]) {
+          rod([sx, .05, -len / 2 + .08], [sx, .34, -len / 2 + .08], .022, C.wood, 5);
+          rod([sx, .05, len / 2 - .08], [sx, .34, len / 2 - .08], .022, C.wood, 5);
+          rod([sx, .30, -len / 2 + .08], [sx, .30, len / 2 - .08], .018, C.wood, 5);
+        }
+      });
+      cylinder(x0, -.38, z0, .12, .38, C.stone, 8);
+    }
+
+    // 7. Landmark 5: 鉴亭 (Classical Hexagonal Waterside Pavilion)
+    const jx = 4.7, jz = .35, jy = gushanHeight(jx, jz);
+    cylinder(jx, jy + .06, jz, 1.15, .22, C.stone, 6);
+    for (let i = 0; i < 6; i++) {
+      const a = i * 6.28 / 6;
+      rod([jx + Math.cos(a) * .84, jy + .16, jz + Math.sin(a) * .84], [jx + Math.cos(a) * .84, jy + 1.65, jz + Math.sin(a) * .84], .05, C.wood, 6);
+    }
+    cylinder(jx, jy + 1.98, jz, 1.38, .75, C.tile, 6, .08);
+    sphere(jx, jy + 2.40, jz, .09, .13, .09, C.gold, 0, 7, 5);
+
+    // 8. Landmark 6: 华严经塔 (Highest Visual Focal Point on Gushan Summit)
+    const px = -3.5, pz = -3.5, py = gushanHeight(px, pz) - .15;
+    cylinder(px, py + .28, pz, .98, .56, C.stone, 8);
+    for (let tier = 0; tier < 5; tier++) {
+      const ty = py + .78 + tier * .64;
+      const tr = .60 - tier * .07;
+      cylinder(px, ty, pz, tr * .62, .45, rgb('#b8b3a6'), 8);
+      cylinder(px, ty + .24, pz, tr * 1.16, .14, C.tile, 8, tr * .74);
+    }
+    cylinder(px, py + 4.15, pz, .13, .58, C.gold, 8, .02);
+
+    // 9. Dense Mountain Forest, Flanking Woods from Stone Paifang, & Bamboo Groves around Seal Society
+    // A. Dense trees & bushes flanking BOTH sides from the Stone Paifang all the way up to the Moon Gate & Seal Society
+    const pathFlankTrees = [
+      [-1.95, 5.7, 2.7, .92, 1], [1.95, 5.6, 2.6, .90, 0],
+      [-2.75, 5.1, 3.1, 1.05, 0], [2.45, 4.9, 2.4, .82, 1],
+      [-1.75, 4.4, 2.6, .88, 0], [1.75, 4.3, 2.5, .86, 1],
+      [-3.25, 4.1, 3.2, 1.08, 1], [-2.15, 3.5, 2.8, .94, 0],
+      [2.15, 3.5, 2.7, .90, 0], [-3.65, 3.2, 3.0, 1.00, 0],
+      [-1.85, 2.3, 2.6, .88, 1], [1.85, 2.2, 2.7, .92, 0],
+      [-2.95, 1.9, 3.1, 1.05, 0], [2.65, 1.6, 2.8, .92, 1]
+    ];
+    for (const [tx, tz, th, tr, st] of pathFlankTrees) {
+      const ty = gushanHeight(tx, tz);
+      if (ty > -.15) forestTree(tx, ty, tz, th, tr, st);
+    }
+
+    // B. Dense Forest & Bamboo Groves surrounding Xiling Seal Society on the Mountain
+    const mountainWoods = [
+      [-2.35, -.85, 2.9, .95, 0], [-2.65, .55, 2.7, .90, 1],
+      [2.35, -.75, 2.8, .92, 0],  [2.55, .45, 2.6, .88, 1],
+      [-1.15, -2.25, 3.0, .98, 0], [1.15, -2.15, 2.9, .96, 1],
+      [0.05, -2.55, 3.1, 1.02, 0], [-3.85, -.65, 3.2, 1.06, 0],
+      [-4.95, .65, 3.0, 1.00, 1], [-5.35, 1.95, 2.8, .92, 0],
+      [-4.45, 2.55, 2.6, .88, 1], [-5.65, -1.25, 3.1, 1.04, 0],
+      [-5.25, -2.85, 2.9, .96, 1], [-5.45, -4.45, 3.0, 1.00, 0],
+      [-3.85, -5.35, 3.1, 1.05, 0], [-1.95, -5.05, 3.2, 1.08, 1],
+      [-0.35, -4.45, 3.0, .98, 0], [1.45, -4.65, 3.1, 1.02, 0],
+      [3.15, -4.55, 3.0, 1.00, 1], [4.65, -3.75, 2.9, .96, 0],
+      [5.55, -2.25, 2.8, .92, 1], [3.65, -2.15, 2.9, .95, 0],
+      [1.85, -3.25, 2.8, .92, 1], [-1.65, -3.55, 2.9, .95, 0],
+      [-4.85, 4.15, 2.8, .94, 0], [-6.05, 3.45, 2.7, .90, 1],
+      [5.85, -0.65, 2.6, .86, 0], [3.45, -0.75, 2.5, .84, 1]
+    ];
+    for (const [tx, tz, th, tr, st] of mountainWoods) {
+      const ty = gushanHeight(tx, tz);
+      if (ty > -.15) forestTree(tx, ty, tz, th, tr, st);
+    }
+
+    // C. Lush Bamboo Groves (翠竹林) wrapping around the Seal Society & Mountain Slopes
+    const bambooSpots = [
+      [-2.15, .05, 8, 2.5],  [2.10, .05, 8, 2.5],
+      [-1.95, -1.55, 7, 2.6], [1.95, -1.45, 7, 2.6],
+      [-3.15, 1.15, 7, 2.4], [3.15, -1.55, 7, 2.5],
+      [-4.35, -1.85, 8, 2.7], [4.35, -2.55, 7, 2.5],
+      [-1.35, 3.95, 6, 2.2], [1.35, 3.85, 6, 2.2],
+      [5.55, 1.15, 6, 2.3],  [-2.65, -4.85, 7, 2.5]
+    ];
+    for (const [bx, bz, cnt, bh] of bambooSpots) {
+      const by = gushanHeight(bx, bz);
+      if (by > -.1) bambooGrove(bx, by, bz, cnt, bh);
+    }
+
+    // D. Flowering Plum Trees (梅花) & Peony Bushes (牡丹) & Undergrowth Shrubs
+    for (const [mx, mz] of [[-1.65, 5.05], [1.55, 5.05], [-1.55, 2.95], [1.55, 2.95], [-2.55, -2.45], [2.95, -.25]]) {
+      const my = gushanHeight(mx, mz);
+      if (my > -.1) forestTree(mx, my, mz, 2.2, .72, 2);
+    }
+    for (const [fx, fz] of [
+      [-1.25, 5.65], [1.25, 5.65], [-1.35, 3.35], [1.35, 3.35],
+      [-1.75, .75], [1.75, .75], [3.55, .95], [-3.15, 2.45],
+      [-4.25, 1.35], [2.85, -3.05], [-0.85, -3.25], [4.15, -1.15]
+    ]) {
+      const fy = gushanHeight(fx, fz);
+      if (fy > -.05) flowers(fx, fy, fz, .44);
+    }
+    // Extra low shrubs for lush forest floor density
+    for (const [sx, sz] of [
+      [-2.5, 4.6], [2.4, 4.2], [-3.8, 2.2], [-4.6, -.6], [-3.1, -1.8],
+      [2.9, -1.6], [4.2, -3.1], [-1.2, -4.2], [0.9, -3.7], [-5.2, 2.9]
+    ]) {
+      const sy = gushanHeight(sx, sz);
+      if (sy > -.05) bush(sx, sy, sz, .52);
+    }
+
+    // E. Taihu Rocks (太湖石)
+    for (const [rx, rz, rs] of [[-1.4, 4.6, .32], [1.4, 4.6, .34], [-2.2, 2.6, .38], [3.7, .8, .42], [-2.4, -4.1, .48]]) {
+      const ry = Math.max(-.15, gushanHeight(rx, rz));
+      sphere(rx, ry + rs * .52, rz, rs, rs * 1.35, rs * .82, rgb('#8e8c84'), 0, 7, 5);
+    }
+  }
+  const vs = `
+    attribute vec3 aPosition, aNormal, aColor;
+    attribute float aKind;
+    uniform mat4 uVP, uModel, uLightVP;
+    uniform float uTime;
+    varying vec3 vNormal, vColor, vWorld;
+    varying vec4 vShadow;
+    varying float vKind;
+    void main() {
+      vec3 p = aPosition;
+      if (aKind > .5 && aKind < 1.5) {
+        p.x += sin(uTime * .8 + p.y * 1.6 + p.z) * .035;
+        p.z += sin(uTime * .65 + p.x * 1.7) * .024;
+      }
+      vec4 world = uModel * vec4(p, 1.);
+      vWorld = world.xyz;
+      vNormal = mat3(uModel) * aNormal;
+      vColor = aColor;
+      vKind = aKind;
+      vShadow = uLightVP * world;
+      gl_Position = uVP * world;
+    }
+  `;
+  const fs = `
+    precision highp float;
+    varying vec3 vNormal, vColor, vWorld;
+    varying vec4 vShadow;
+    varying float vKind;
+    uniform sampler2D uShadow;
+    uniform float uTime;
+    uniform vec3 uEye;
+    uniform float uIndoor;
+    float depth(vec4 c) { return dot(c, vec4(1./16777216., 1./65536., 1./256., 1.)); }
+    float visibility() {
+      vec3 p = vShadow.xyz / vShadow.w * .5 + .5;
+      if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1.) return 1.;
+      float s = 0.;
+      float bias = max(.0015 * (1. - dot(normalize(vNormal), normalize(vec3(-8., 15., 9.)))), .0006);
+      for (int x = -1; x <= 1; x++)
+        for (int y = -1; y <= 1; y++) {
+          float d = depth(texture2D(uShadow, p.xy + vec2(float(x), float(y)) / 1536.));
+          s += p.z - bias < d ? 1. : .0;
+        }
+      return .52 + .48 * s / 9.;
+    }
+    float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+    void main() {
+      vec3 n = normalize(vNormal);
+      float sun = max(dot(n, normalize(vec3(-8., 15., 9.))), 0.);
+      float sh = visibility();
+      vec3 color = pow(vColor, vec3(2.2));
+      float grain = hash(floor(vWorld * 95.)) * .025;
+      if (vKind > 3.5 && vKind < 4.5) {
+        float wood = sin(vWorld.x * 115. + sin(vWorld.z * 8.) * 3.5) * sin(vWorld.x * 31. + vWorld.z * 2.);
+        grain += wood * .045;
+      }
+      vec3 lit = color * (.62 + sun * .7 * sh + max(n.y, 0.) * .08 - grain);
+      if (vKind > 1.5 && vKind < 2.5) {
+        float wave = sin(vWorld.x * 1.9 + uTime * 1.3 + sin(vWorld.z * 1.4 + uTime) * 1.2) * sin(vWorld.z * 2.2 - uTime * .8);
+        lit += vec3(.12, .18, .17) * pow(max(wave, 0.), 4.);
+      }
+      lit *= mix(vec3(1.), vec3(1.07, 1.02, .92), uIndoor);
+      if (vKind > 5.5 && vKind < 6.5) lit = pow(vColor, vec3(2.2)) * 1.72;
+      lit = pow(max(lit, vec3(0.)), vec3(1. / 2.2));
+      if (vKind > 2.5 && vKind < 3.5) lit = vec3(.94, .925, .885) * (1. - .07 * exp(-pow(length(vWorld.xz / vec2(12.)), 4.)));
+      float fog = smoothstep(32., 88., length(uEye - vWorld));
+      lit = mix(lit, vec3(.94, .925, .885), fog);
+      gl_FragColor = vec4(lit, 1.);
+    }
+  `;
+  const shadowFS = `
+    precision highp float;
+    void main() {
+      vec4 c = fract(gl_FragCoord.z * vec4(16777216., 65536., 256., 1.));
+      c -= c.xxyz * vec4(0., 1./256., 1./256., 1./256.);
+      gl_FragColor = c;
+    }
+  `;
+
+  function program(v, f) {
+    const compile = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+      return s;
+    };
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, v));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, f));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  const main = program(vs, fs), shadow = program(vs, shadowFS);
+  let meshes = [];
+  const texture = gl.createTexture(), framebuffer = gl.createFramebuffer();
+  const lightVP = multiply(ortho(-11, 11, -11, 11, 1, 45), lookAt([-11, 18, 12], [0, 3, 0]));
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1536, 1536, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+  for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  const depthBuffer = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, depthBuffer);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, 1536, 1536);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depthBuffer);
+  const shadowReady = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.enable(gl.DEPTH_TEST);
+
+  function build() {
+    makeScene();
+    for (const data of [geometry, doors]) {
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      meshes.push({ buffer, count: data.length / 10 });
+    }
+    geometry = []; doors = [];
+    scenes.set('exterior', meshes);
+    return meshes.reduce((s, m) => s + m.count, 0);
+  }
+
+  function draw(p, vp, time, eye, door) {
+    gl.useProgram(p);
+    gl.uniformMatrix4fv(gl.getUniformLocation(p, 'uVP'), false, vp);
+    gl.uniformMatrix4fv(gl.getUniformLocation(p, 'uLightVP'), false, lightVP);
+    gl.uniform1f(gl.getUniformLocation(p, 'uTime'), time);
+    if (eye) gl.uniform3fv(gl.getUniformLocation(p, 'uEye'), eye);
+    gl.uniform1f(gl.getUniformLocation(p, 'uIndoor'), currentScene === 'exterior' ? 0 : 1);
+    for (let i = 0; i < meshes.length; i++) {
+      const m = meshes[i];
+      if (m.ceiling && (!firstPerson || p === shadow)) continue;
+      if (currentScene !== 'exterior' && !firstPerson && m.wall && dot(lastEye, m.wall) > 0) continue;
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.buffer);
+      for (const [name, size, offset] of [['aPosition', 3, 0], ['aNormal', 3, 12], ['aColor', 3, 24], ['aKind', 1, 36]]) {
+        const a = gl.getAttribLocation(p, name);
+        if (a >= 0) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, 40, offset); }
+      }
+      gl.uniformMatrix4fv(
+        gl.getUniformLocation(p, 'uModel'),
+        false,
+        currentScene === 'exterior' && i === 1
+          ? doorMatrix(door)
+          : (m.spin ? pivotMatrix(m.spin.pivot, time * m.spin.speed)
+            : (m.hinge ? pivotMatrix(m.hinge, opening.key === m.key ? opening.angle : 0) : identity))
+      );
+      gl.drawArrays(gl.TRIANGLES, 0, m.count);
+    }
+  }
+
+  let lastShadow = -1;
+  function render(t, eye, target, door = 0, center = 0) {
+    lastEye = eye;
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const w = Math.max(1, Math.round((r.width || innerWidth) * dpr)), h = Math.max(1, Math.round((r.height || innerHeight) * dpr));
+    if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; }
+    if (shadowReady && (t - lastShadow > .16 || lastShadow < 0)) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.viewport(0, 0, 1536, 1536);
+      gl.clearColor(1, 1, 1, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      draw(shadow, lightVP, t, null, door);
+      lastShadow = t;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(.94, .925, .885, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    const projection = perspective((currentScene === 'exterior' ? (innerWidth < 761 ? 37 : 34) : (firstPerson ? 72 : 38)) * Math.PI / 180, w / h);
+    projection[8] = currentScene === 'exterior' && innerWidth >= 761 ? .24 * (1 - center) : 0;
+    lastVP = multiply(projection, lookAt(eye, target));
+    draw(main, lastVP, t, eye, door);
+    drawSigns(lastVP);
+  }
+
+  const scenes = new Map();
+  let currentScene = 'exterior', firstPerson = false, lastVP = identity, lastEye = [10, 9, 12], opening = { key: '', angle: 0 }, parts = [], currentBuild = '';
+  function pivotMatrix(hinge, a) {
+    const c = Math.cos(a), ss = Math.sin(a), x = hinge[0], z = hinge[2];
+    return new Float32Array([c, 0, -ss, 0, 0, 1, 0, 0, ss, 0, c, 0, x - c * x - ss * z, 0, z + ss * x - c * z, 1]);
+  }
+  function begin(name) { parts = []; currentBuild = name; }
+  function part(meta, callback) { const previous = active; active = []; callback(); parts.push({ ...meta, data: active }); active = previous; }
+  function end() {
+    const entries = parts.map(p => {
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p.data), gl.STATIC_DRAW);
+      return { ...p, data: undefined, buffer, count: p.data.length / 10 };
+    });
+    scenes.set(currentBuild, entries);
+    return entries.reduce((s, m) => s + m.count, 0);
+  }
+  function place(x, y, z, a, callback) {
+    const start = active.length;
+    callback();
+    const c = Math.cos(a), ss = Math.sin(a);
+    for (let i = start; i < active.length; i += 10) {
+      const px = active[i], pz = active[i + 2], nx = active[i + 3], nz = active[i + 5];
+      active[i] = c * px + ss * pz + x;
+      active[i + 1] += y;
+      active[i + 2] = -ss * px + c * pz + z;
+      active[i + 3] = c * nx + ss * nz;
+      active[i + 5] = -ss * nx + c * nz;
+    }
+  }
+  function select(name) {
+    if (!scenes.has(name)) throw Error('Unknown room ' + name);
+    currentScene = name;
+    meshes = scenes.get(name);
+    lastShadow = -1;
+    opening = { key: '', angle: 0 };
+  }
+  function project(point, wall) {
+    const v = [...point, 1], p = [0, 0, 0, 0];
+    for (let row = 0; row < 4; row++) for (let k = 0; k < 4; k++) p[row] += lastVP[k * 4 + row] * v[k];
+    const x = (p[0] / p[3] * .5 + .5) * innerWidth, y = (.5 - p[1] / p[3] * .5) * innerHeight;
+    return { x, y, visible: p[3] > 0 && x > 25 && x < innerWidth - 25 && y > 70 && y < innerHeight - 95 && (!wall || firstPerson || dot(lastEye, wall) <= 0) };
+  }
+
+  const signs = new Map(), artRegistry = new Map();
+  const signProgram = program(
+    'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uVP;varying vec2 vUV;void main(){vUV=aUV;gl_Position=uVP*vec4(aPosition,1.);}',
+    'precision mediump float;varying vec2 vUV;uniform sampler2D uText;void main(){vec4 c=texture2D(uText,vUV);if(c.a<.05)discard;gl_FragColor=c;}'
+  );
+  function uploadCanvasPlane(room, canvas2d, position, width, height, rotY, wall, artId = null) {
+    const tx = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas2d);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    const [x, y, z] = position, wx = width / 2, hy = height / 2, c = Math.cos(rotY), s = Math.sin(rotY);
+    const pt = (u, v) => [x + u * c, y + v, z - u * s];
+    const p0 = pt(-wx, -hy), p1 = pt(wx, -hy), p2 = pt(wx, hy), p3 = pt(-wx, hy);
+    const data = [...p0, 0, 0, ...p1, 1, 0, ...p2, 1, 1, ...p0, 0, 0, ...p2, 1, 1, ...p3, 0, 1];
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    if (!signs.has(room)) signs.set(room, []);
+    signs.get(room).push({ texture: tx, buffer, wall });
+    if (artId) artRegistry.set(artId, { texture: tx, cw: canvas2d.width, ch: canvas2d.height });
+  }
+  function updateArt(artId, img) {
+    const entry = artRegistry.get(artId);
+    if (!entry) return;
+    const c = document.createElement('canvas');
+    c.width = entry.cw; c.height = entry.ch;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f6f0e2'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#6b4c35'; ctx.lineWidth = 12; ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+    const pad = 26, aw = c.width - pad * 2, ah = c.height - pad * 2;
+    const scale = Math.min(aw / img.width, ah / img.height);
+    const dw = img.width * scale, dh = img.height * scale;
+    ctx.drawImage(img, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+    gl.bindTexture(gl.TEXTURE_2D, entry.texture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  }
+  function addSign(room, { text, position, width = 4.2, height = 1.2, rotY = 0, wall = [0, 0, -1], color = '#22201e', fontSize = 86, bg = null }) {
+    const c = document.createElement('canvas');
+    c.width = 2048; c.height = 512;
+    const ctx = c.getContext('2d');
+    if (bg) {
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#6b4c35'; ctx.lineWidth = 14; ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
+    }
+    ctx.font = fontSize + 'px "Songti SC","STSong","SimSun",Georgia,serif';
+    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const lines = text.split('\n');
+    lines.forEach((line, i) => ctx.fillText(line, 1024, 256 + (i - (lines.length - 1) / 2) * 120));
+    uploadCanvasPlane(room, c, position, width, height, rotY, wall);
+  }
+  function addArt(room, { id = null, draw: drawFn, position, width = 1.2, height = 1.9, rotY = 0, wall = [0, 0, -1], cw = 512, ch = 768 }) {
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    drawFn(c.getContext('2d'), cw, ch);
+    uploadCanvasPlane(room, c, position, width, height, rotY, wall, id);
+  }
+  function drawSigns(vp) {
+    for (const s of signs.get(currentScene) || []) {
+      if (!firstPerson && s.wall && dot(lastEye, s.wall) > 0) continue;
+      gl.useProgram(signProgram);
+      gl.uniformMatrix4fv(gl.getUniformLocation(signProgram, 'uVP'), false, vp);
+      gl.bindBuffer(gl.ARRAY_BUFFER, s.buffer);
+      const a = gl.getAttribLocation(signProgram, 'aPosition'), uv = gl.getAttribLocation(signProgram, 'aUV');
+      gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(uv); gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 20, 12);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, s.texture);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+  }
+
+  return {
+    build, render, gl, select, project, addSign, addArt, updateArt,
+    setMode: mode => { firstPerson = mode === 'panorama'; lastShadow = -1; },
+    open: (key, angle) => { opening = { key, angle }; },
+    kit: { begin, part, end, place, box, sphere, rod, cylinder, tri, quad, arch, archFrame, pot, bush, tree, plumTree, bamboo, flowers, railing, rgb, rand, C }
+  };
+})();
+</script>
+<script>
+/* Shared Canvas 2D Procedural Ink-Wash Paintings, Shigu Calligraphy & Seal Textures */
+window.XilingArt = (() => {
+  function drawUploadPlaceholder(ctx, w, h, title = '待上传作品', hint = '点击热区上传图片') {
+    paperBg(ctx, w, h, '#6b4c35');
+    ctx.save();
+    ctx.setLineDash([12, 8]);
+    ctx.strokeStyle = '#b5a992';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(36, 36, w - 72, h - 72);
+    ctx.restore();
+    ctx.fillStyle = '#6b4c35';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 ' + Math.round(w * 0.085) + 'px "Songti SC","STSong",serif';
+    ctx.fillText(title, w / 2, h * 0.44);
+    ctx.fillStyle = '#7e7668';
+    ctx.font = Math.round(w * 0.055) + 'px "PingFang SC",sans-serif';
+    ctx.fillText(hint, w / 2, h * 0.56);
+  }
+  function paperBg(ctx, w, h, border = '#6b4c35') {
+    ctx.fillStyle = '#f6f0e2';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = border;
+    ctx.lineWidth = Math.max(4, w * .025);
+    ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, w - ctx.lineWidth, h - ctx.lineWidth);
+    ctx.strokeStyle = '#d4c8b0';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(w * .05, h * .04, w * .9, h * .92);
+  }
+
+  function drawSeal(ctx, x, y, s, text, baiven = false) {
+    ctx.save();
+    if (baiven) {
+      ctx.fillStyle = '#a63429';
+      ctx.fillRect(x, y, s, s);
+      ctx.fillStyle = '#faf6eb';
+    } else {
+      ctx.strokeStyle = '#a63429';
+      ctx.lineWidth = Math.max(2, s * .08);
+      ctx.strokeRect(x, y, s, s);
+      ctx.fillStyle = '#a63429';
+    }
+    ctx.font = `700 ${Math.floor(s * .38)}px "Songti SC","SimSun",serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const chars = text.split('');
+    if (chars.length === 4) {
+      ctx.fillText(chars[0], x + s * .72, y + s * .3);
+      ctx.fillText(chars[1], x + s * .72, y + s * .72);
+      ctx.fillText(chars[2], x + s * .28, y + s * .3);
+      ctx.fillText(chars[3], x + s * .28, y + s * .72);
+    } else {
+      ctx.fillText(text, x + s / 2, y + s / 2);
+    }
+    ctx.restore();
+  }
+
+  function drawPlumScroll(ctx, w, h, layers = { paint: true, poem: true, seal: true }) {
+    paperBg(ctx, w, h);
+    if (layers.paint) {
+      ctx.save();
+      ctx.strokeStyle = '#242220';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = w * .038;
+      ctx.beginPath();
+      ctx.moveTo(w * .24, h * .88);
+      ctx.quadraticCurveTo(w * .32, h * .62, w * .52, h * .46);
+      ctx.quadraticCurveTo(w * .68, h * .34, w * .76, h * .18);
+      ctx.stroke();
+      ctx.lineWidth = w * .018;
+      ctx.beginPath();
+      ctx.moveTo(w * .45, h * .52);
+      ctx.quadraticCurveTo(w * .3, h * .42, w * .22, h * .28);
+      ctx.moveTo(w * .56, h * .42);
+      ctx.quadraticCurveTo(w * .7, h * .48, w * .8, h * .38);
+      ctx.stroke();
+      const blooms = [[.52,.44],[.62,.36],[.72,.26],[.35,.4],[.25,.31],[.68,.46],[.78,.39],[.44,.56],[.58,.29]];
+      for (const [bx, by] of blooms) {
+        const r = w * .034;
+        for (let i = 0; i < 5; i++) {
+          const a = i * 6.28 / 5;
+          ctx.fillStyle = '#c44b5a';
+          ctx.beginPath();
+          ctx.arc(w * bx + Math.cos(a) * r, h * by + Math.sin(a) * r * .75, r * .65, 0, 6.28);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#3d2c24';
+        ctx.beginPath(); ctx.arc(w * bx, h * by, r * .28, 0, 6.28); ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (layers.poem) {
+      ctx.save();
+      ctx.fillStyle = '#22201e';
+      ctx.font = `400 ${Math.floor(w * .055)}px "Songti SC","SimSun",serif`;
+      const cols = ['铁骨冰心老更奇', '墨痕犹带石鼓风', '戊午冬日苦铁写'];
+      cols.forEach((col, ci) => {
+        const cx = w * (.18 - ci * .07);
+        [...col].forEach((ch, ri) => ctx.fillText(ch, cx, h * (.14 + ri * .052)));
+      });
+      ctx.restore();
+    }
+    if (layers.seal) {
+      drawSeal(ctx, w * .12, h * .56, w * .09, '吴俊之印', true);
+      drawSeal(ctx, w * .12, h * .64, w * .09, '苦铁不朽', false);
+      drawSeal(ctx, w * .74, h * .82, w * .1, '西泠印社', false);
+    }
+  }
+
+  function drawPeonyScroll(ctx, w, h) {
+    paperBg(ctx, w, h);
+    ctx.strokeStyle = '#364d3e'; ctx.lineWidth = w * .018; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(w * .45, h * .86); ctx.quadraticCurveTo(w * .5, h * .55, w * .56, h * .34); ctx.stroke();
+    for (const [lx, ly, rx, ry] of [[.36,.64,.1,.04],[.62,.58,.11,.045],[.4,.48,.09,.035]]) {
+      ctx.fillStyle = '#3c5a46'; ctx.beginPath(); ctx.ellipse(w * lx, h * ly, w * rx, h * ry, -.3, 0, 6.28); ctx.fill();
+    }
+    for (const [px, py, rad] of [[.54,.33,.13],[.38,.4,.1],[.64,.44,.09]]) {
+      for (let i = 0; i < 8; i++) {
+        const a = i * .78;
+        ctx.fillStyle = i % 2 ? '#d66d7e' : '#c44d60';
+        ctx.beginPath();
+        ctx.arc(w * px + Math.cos(a) * w * rad * .38, h * py + Math.sin(a) * w * rad * .32, w * rad * .42, 0, 6.28);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#e6c365'; ctx.beginPath(); ctx.arc(w * px, h * py, w * .025, 0, 6.28); ctx.fill();
+    }
+    ctx.fillStyle = '#22201e'; ctx.font = `${Math.floor(w * .05)}px "Songti SC",serif`;
+    ['富贵苍茫', '缶庐写'].forEach((t, ci) => [...t].forEach((ch, ri) => ctx.fillText(ch, w * (.82 - ci * .08), h * (.15 + ri * .055))));
+    drawSeal(ctx, w * .72, h * .38, w * .085, '仓硕', false);
+  }
+
+  function drawWisteriaScroll(ctx, w, h) {
+    paperBg(ctx, w, h);
+    ctx.strokeStyle = '#3b2c22'; ctx.lineWidth = w * .026; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(w * .8, h * .12); ctx.bezierCurveTo(w * .45, h * .2, w * .6, h * .45, w * .28, h * .65); ctx.stroke();
+    for (const [vx, vy, len] of [[.34,.28,.35],[.5,.24,.4],[.64,.3,.32],[.26,.45,.28]]) {
+      for (let k = 0; k < 9; k++) {
+        ctx.fillStyle = k % 2 ? '#7b5ea0' : '#9b82bd';
+        ctx.beginPath(); ctx.arc(w * vx + Math.sin(k) * w * .02, h * (vy + k * len / 9), w * (.038 - k * .0025), 0, 6.28); ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#22201e'; ctx.font = `${Math.floor(w * .05)}px "Songti SC",serif`;
+    ['藤花如篆', '老缶'].forEach((t, ci) => [...t].forEach((ch, ri) => ctx.fillText(ch, w * (.18 - ci * .07), h * (.62 + ri * .055))));
+    drawSeal(ctx, w * .12, h * .82, w * .085, '苦铁', true);
+  }
+
+  function drawShiguStele(ctx, w, h, style = 'rubbing') {
+    if (style === 'rubbing') {
+      ctx.fillStyle = '#262523'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#6b655c'; ctx.lineWidth = 4; ctx.strokeRect(12, 12, w - 24, h - 24);
+      ctx.fillStyle = '#ebe6da';
+    } else {
+      paperBg(ctx, w, h);
+      ctx.fillStyle = '#1f1d1b';
+    }
+    const chars = ['吾车既工', '吾马既同', '吾车既好', '吾马既騩'];
+    ctx.font = `700 ${Math.floor(w * .1)}px "Songti SC","SimSun",serif`;
+    ctx.textAlign = 'center';
+    chars.forEach((col, ci) => {
+      const x = w * (.78 - ci * .19);
+      [...col].forEach((ch, ri) => {
+        ctx.save();
+        if (style === 'wu') ctx.translate(x, h * (.2 + ri * .18));
+        else ctx.translate(x, h * (.2 + ri * .18));
+        if (style === 'wu') ctx.rotate(-.06);
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+      });
+    });
+    if (style === 'wu') drawSeal(ctx, w * .12, h * .82, w * .11, '吴俊卿', true);
+  }
+
+  return { drawUploadPlaceholder, drawPlumScroll, drawPeonyScroll, drawWisteriaScroll, drawShiguStele, drawSeal };
+})();
+</script>
+<script>
+/* 7 Xiling Seal Society (西泠印社) Jiangnan Garden Spaces with Real Canvas Art Textures */
+window.Rooms = (() => {
+  'use strict';
+  const k = Garden.kit;
+  const { box, sphere, rod, cylinder, arch, archFrame, pot, bush, tree, plumTree, bamboo, flowers, part, place, rgb } = k;
+  const P = {
+    wall: rgb('#f3ede0'),
+    paper: rgb('#faf6eb'),
+    wood: rgb('#6b4c35'),
+    lacquer: rgb('#a63429'),
+    tile: rgb('#2b3136'),
+    stone: rgb('#a7a397'),
+    ink: rgb('#22201e'),
+    cinnabar: rgb('#a63429'),
+    azurite: rgb('#3f6b58'),
+    plum: rgb('#c95668'),
+    peony: rgb('#d87886'),
+    wisteria: rgb('#8e70ad'),
+    gold: rgb('#e8c476')
+  };
+
+  const configs = {
+    entrance:    { title: '1. 入口序厅', subtitle: '吴昌硕生平及西泠印社简介', doors: [], objects: [] },
+    seal:        { title: '2. 篆刻区 · 印石庭院', subtitle: '印章作品赏析与虚拟钤印装置', doors: [], objects: [] },
+    calligraphy: { title: '3. 书法区 · 石鼓碑廊', subtitle: '石鼓文字、碑帖对照与笔法观察', doors: [], objects: [] },
+    painting:    { title: '4. 绘画区 · 花木画园', subtitle: '梅花、牡丹、紫藤与立轴画卷', doors: [], objects: [] },
+    central:     { title: '5. 中央综合展厅', subtitle: '诗书画印四绝融合核心展区', doors: [], objects: [] },
+    heritage:    { title: '6. 艺术传承区', subtitle: '吴昌硕的艺术影响与历史地位', doors: [], objects: [] },
+    epilogue:    { title: '7. 尾厅 · 雅集问答', subtitle: '互动问答与游览总结', doors: [], objects: [] }
+  };
+
+  function lantern(x, y, z) {
+    rod([x, y + .38, z], [x, y + .18, z], .02, P.ink);
+    sphere(x, y, z, .16, .2, .16, P.gold, 6, 10, 6);
+    cylinder(x, y + .19, z, .14, .05, P.lacquer, 10);
+    cylinder(x, y - .19, z, .11, .04, P.lacquer, 10);
+  }
+
+  function displayCase(x, y, z, w = 1.6, d = .75) {
+    box(x, y + .45, z, w, .9, d, P.wood, 4);
+    box(x, y + .92, z, w + .08, .06, d + .08, P.paper);
+    box(x, y + 1.25, z, w - .08, .6, d - .08, rgb('#dce6e4'));
+    box(x, y + 1.56, z, w + .02, .05, d + .02, P.wood);
+  }
+
+  function roomDoor(room, o, origin, angle, normal) {
+    const point = (u, y, z = .1) => [origin[0] + Math.cos(angle) * u + Math.sin(angle) * z, y, origin[2] - Math.sin(angle) * u + Math.cos(angle) * z];
+    const key = room + '-' + o.to;
+    const hinge = point(o.u - o.w / 2 + .07, 0, .1);
+    part({ key, wall: normal, hinge }, () => place(...origin, angle, () => {
+      arch(o.u, .13, .1, o.w - .13, o.h - .05, P.lacquer);
+      archFrame(o.u, .18, .125, o.w - .3, o.h - .19, P.wood, false, .025);
+      for (const yy of [.75, 1.57]) box(o.u, yy, .15, o.w * .65, .51, .027, P.wood);
+      sphere(o.u + o.w * .3, 1.21, .22, .045, .045, .045, P.gold);
+    }));
+    configs[room].doors.push({ key, to: o.to, label: o.label, point: point(o.u, 2.9, .23), center: point(o.u, 1.5, .4), wall: normal });
+  }
+
+  function wall(room, length, origin, angle, normal, openings) {
+    part({ wall: normal }, () => place(...origin, angle, () => {
+      let last = -length / 2;
+      for (const o of [...openings].sort((a, b) => a.u - b.u)) {
+        const left = o.u - o.w / 2, right = o.u + o.w / 2;
+        if (left > last) box((last + left) / 2, 1.94, 0, left - last, 3.75, .16, P.wall);
+        if (o.y > .14) box(o.u, o.y / 2 + .05, 0, o.w, o.y - .1, .16, P.wall);
+        const r = o.w / 2, cy = o.y + o.h - r;
+        for (let i = 0; i < 30; i++) {
+          const xx = -r + (i + .5) * o.w / 30, bottom = cy + Math.sqrt(Math.max(0, r * r - xx * xx));
+          box(o.u + xx, (bottom + 3.82) / 2, 0, o.w / 30 + .003, 3.82 - bottom, .16, P.wall);
+        }
+        archFrame(o.u, o.y, .105, o.w, o.h, P.wood, false, .085);
+        if (o.type === 'window') {
+          for (const u of [o.u - o.w * .2, o.u, o.u + o.w * .2]) rod([u, o.y, .16], [u, o.y + o.h - .18, .16], .024, P.wood);
+          rod([left + .08, cy + .06, .16], [right - .08, cy + .06, .16], .024, P.wood);
+          box(o.u, o.y - .025, .14, o.w + .24, .1, .35, P.stone);
+        }
+        last = right;
+      }
+      if (last < length / 2) box((last + length / 2) / 2, 1.94, 0, length / 2 - last, 3.75, .16, P.wall);
+      box(0, .19, .1, length, .18, .09, P.stone);
+      box(0, 3.73, .09, length, .1, .1, P.wood);
+    }));
+    for (const o of openings) if (o.type === 'door') roomDoor(room, o, origin, angle, normal);
+  }
+
+  function shell(room) {
+    const openAir = room === 'seal' || room === 'painting';
+    if (!openAir) part({ ceiling: true }, () => {
+      box(0, 3.86, 0, 10.12, .13, 8.12, P.wood);
+      for (let x = -4.5; x <= 4.5; x += 1.5) box(x, 3.74, 0, .09, .12, 8, P.lacquer);
+    });
+    part({}, () => {
+      box(0, -.04, 0, 10.3, .28, 8.3, P.tile);
+      box(0, -.35, 0, 80, .04, 80, rgb('#f0ece1'), 3);
+      box(0, .115, 0, 10, .055, 8, rgb(openAir ? '#c5bfb0' : '#73543b'), 4);
+      if (!openAir) {
+        for (let col = -5; col < 5; col++)
+          for (let row = 0; row < 16; row++)
+            box(col + .5, .145, -3.75 + row * .5, .97, .012, .48, rgb((col + row) % 2 ? '#805e42' : '#73543b'), 4);
+      } else {
+        for (let i = 0; i < 12; i++)
+          for (let j = 0; j < 10; j++)
+            box(-4.56 + i * .83, .15, -3.6 + j * .8, .817, .015, .787, rgb((i + j) % 2 ? '#cbc5b6' : '#d6d0c1'));
+      }
+    });
+
+    part({ wall: [0, 0, -1] }, () => {
+      box(0, -.16, -7.2, 18, .12, 6, rgb('#538782'), 2);
+      tree(-3.8, 0, -5.2, 4.4, 1.3);
+      tree(4.0, 0, -5.3, 4.6, 1.3);
+    });
+    part({ wall: [-1, 0, 0] }, () => {
+      box(-8.5, -.16, 0, 6.2, .12, 16, rgb('#538782'), 2);
+      bamboo(-6.4, 0, -1.8, 5, 2.8);
+    });
+    part({ wall: [1, 0, 0] }, () => {
+      box(8.5, -.16, 0, 6.2, .12, 16, rgb('#538782'), 2);
+      tree(6.4, 0, 2.6, 4.5, 1.2);
+    });
+
+    const door = (to, label, u) => ({ type: 'door', to, label, u, y: .13, w: 1.43, h: 2.78 });
+    const win = (u, w = 2.5, y = .52, h = 2.88) => ({ type: 'window', u, w, y, h });
+    let back, left, right, front;
+
+    if (room === 'entrance') {
+      back = [win(-3.2, 2.2), door('central', '5. 中央综合展厅', 0), win(3.2, 2.2)];
+      left = [door('calligraphy', '3. 石鼓碑廊', 0)];
+      right = [door('seal', '2. 印石庭院', 0)];
+      front = [win(-3.1, 2.3), door('exterior', '孤山月洞门 · 外景', 0), win(3.1, 2.3)];
+    } else if (room === 'seal') {
+      back = [win(-3.2, 2.2), door('central', '5. 中央综合展厅', 3.1)];
+      left = [door('entrance', '1. 入口序厅', 0)];
+      right = [win(0, 4.8)];
+      front = [win(-3.1, 2.3), door('entrance', '返回序厅', 0), win(3.1, 2.3)];
+    } else if (room === 'calligraphy') {
+      back = [win(-3.2, 2.2), door('central', '5. 中央综合展厅', 3.1)];
+      left = [win(0, 4.8)];
+      right = [door('entrance', '1. 入口序厅', 0)];
+      front = [win(-3.1, 2.3), door('entrance', '返回序厅', 0), win(3.1, 2.3)];
+    } else if (room === 'painting') {
+      back = [win(-3.4, 2.2), win(3.4, 2.2)];
+      left = [door('central', '5. 中央综合展厅', 0)];
+      right = [door('heritage', '6. 艺术传承区', 0)];
+      front = [win(-3.1, 2.3), door('central', '返回中央展厅', 0), win(3.1, 2.3)];
+    } else if (room === 'central') {
+      back = [door('heritage', '6. 艺术传承区', -2.6), door('epilogue', '7. 尾厅 · 雅集问答', 2.6)];
+      left = [door('calligraphy', '3. 石鼓碑廊', -1.8), door('seal', '2. 印石庭院', 1.8)];
+      right = [door('painting', '4. 花木画园', 0)];
+      front = [win(-3.1, 2.3), door('entrance', '1. 入口序厅', 0), win(3.1, 2.3)];
+    } else if (room === 'heritage') {
+      back = [win(-3.2, 2.2), win(3.2, 2.2)];
+      left = [door('painting', '4. 花木画园', 0)];
+      right = [door('epilogue', '7. 尾厅 · 雅集问答', 0)];
+      front = [win(-3.1, 2.3), door('central', '5. 中央综合展厅', 0), win(3.1, 2.3)];
+    } else {
+      back = [win(-3.3, 2.4), win(3.3, 2.4)];
+      left = [door('heritage', '6. 艺术传承区', 0)];
+      right = [win(0, 4.8)];
+      front = [win(-3.1, 2.3), door('central', '5. 中央综合展厅', 0), win(3.1, 2.3)];
+    }
+
+    wall(room, 10, [0, 0, -4], 0, [0, 0, -1], back);
+    wall(room, 8, [-5, 0, 0], Math.PI / 2, [-1, 0, 0], left);
+    wall(room, 8, [5, 0, 0], -Math.PI / 2, [1, 0, 0], right);
+    wall(room, 10, [0, 0, 4], Math.PI, [0, 0, 1], front);
+  }
+
+  // 1. 入口序厅
+  function entrance() {
+    part({}, () => {
+      for (const x of [-3.6, 3.6]) for (const z of [-2.8, 2.8]) cylinder(x, 1.9, z, .14, 3.6, P.lacquer, 12);
+      box(-2.4, .55, -2.5, 1.2, .9, 1.0, P.stone);
+      cylinder(-2.4, 1.32, -2.5, .26, .64, rgb('#7a6248'), 14);
+      sphere(-2.4, 1.78, -2.5, .2, .24, .2, rgb('#8c7053'), 0, 12, 8);
+      box(2.4, 1.25, -2.6, 1.6, 2.2, .18, P.wood, 4);
+      lantern(-2.4, 3.2, -2.2); lantern(2.4, 3.2, -2.2);
+      pot(-4.1, .13, 2.6, .3, .55); pot(4.1, .13, 2.6, .3, .55);
+    });
+    Garden.addSign('entrance', {
+      text: '西泠印社 · 吴昌硕纪念馆',
+      position: [0, 3.32, -3.78], width: 4.4, height: .95, color: '#a63429', fontSize: 108, bg: '#faf6eb'
+    });
+    Garden.addArt('entrance', {
+      id: 'entrance_plum',
+      draw: (ctx, w, h) => XilingArt.drawUploadPlaceholder(ctx, w, h, '右壁画作', '点击上传作品'),
+      position: [2.4, 1.25, -2.48], width: 1.35, height: 1.95
+    });
+    configs.entrance.objects = [
+      { label: '吴昌硕生平简介', point: [-2.4, 2.15, -2.5], center: [-2.4, 1.4, -2.5], action: 'wuchangshuo' },
+      { label: '西泠印社建社渊源', point: [2.4, 2.45, -2.5], center: [2.4, 1.4, -2.5], action: 'xiling_intro' },
+      { label: '上传 · 右壁展示画作', point: [2.4, 1.35, -2.38], center: [2.4, 1.25, -2.4], action: 'upload_entrance_plum' }
+    ];
+  }
+
+  // 2. 篆刻区：印石庭院（印章查看作品 + 虚拟钤印装置）
+  function seal() {
+    part({}, () => {
+      box(-2.6, .95, -1.6, 1.1, 1.5, 1.1, rgb('#b84a39'));
+      sphere(-2.6, 1.85, -1.6, .38, .28, .38, rgb('#c85c43'), 0, 10, 6);
+      box(-2.6, .22, -1.6, 1.35, .15, 1.35, P.stone);
+      box(2.6, .85, -1.6, .95, 1.3, .95, rgb('#6a8f7b'));
+      box(2.6, .22, -1.6, 1.2, .15, 1.2, P.stone);
+      // Central Virtual Seal-Stamping Altar
+      box(0, .58, .3, 2.2, .88, 1.3, P.wood, 4);
+      box(0, 1.05, .3, 2.35, .08, 1.45, P.paper);
+      box(-.45, 1.15, .3, .75, .06, .75, P.paper);
+      cylinder(.55, 1.16, .3, .22, .12, P.cinnabar, 16);
+      box(.55, 1.35, .55, .24, .42, .24, rgb('#d6b97d'));
+      displayCase(-3.1, .13, 1.8, 1.5, .75);
+      plumTree(3.6, .05, 1.8, 2.8, .9);
+    });
+    Garden.addSign('seal', {
+      text: '金石铁笔 · 印石庭院',
+      position: [0, 3.1, -3.78], width: 4.0, height: .9, color: '#22201e', fontSize: 108, bg: '#faf6eb'
+    });
+    // User-uploadable Seal Impression on 3D Wall
+    Garden.addArt('seal', {
+      id: 'seal_wall',
+      draw: (ctx, w, h) => XilingArt.drawUploadPlaceholder(ctx, w, h, '印章作品区', '请上传印章图'),
+      position: [-2.6, 2.4, -3.78], width: 1.5, height: .9, cw: 512, ch: 300
+    });
+    configs.seal.objects = [
+      { label: '点击印章 · 查看篆刻作品', point: [-2.6, 2.2, -1.6], center: [-2.6, 1.2, -1.6], action: 'seal_works' },
+      { label: '启动 · 虚拟钤印装置', point: [0, 1.65, .3], center: [0, 1.15, .3], action: 'seal_stamp' }
+    ];
+  }
+
+  // 3. 书法区：石鼓碑廊（石鼓、碑帖对照、笔法观察）
+  function calligraphy() {
+    part({}, () => {
+      for (const x of [-2.4, 0, 2.4]) {
+        for (const z of [-1.4, 1.2]) {
+          cylinder(x, .24, z, .48, .18, P.wood, 12);
+          cylinder(x, .68, z, .42, .72, rgb('#6e6c64'), 16, .36);
+          sphere(x, 1.05, z, .36, .1, .36, rgb('#6e6c64'), 0, 12, 4);
+        }
+      }
+      for (const z of [-2.0, .2, 2.2]) box(-4.45, 1.35, z, .16, 2.3, 1.1, P.ink);
+      lantern(-2.5, 3.3, 0); lantern(2.5, 3.3, 0);
+    });
+    Garden.addSign('calligraphy', {
+      text: '石鼓遗韵 · 篆书碑廊',
+      position: [0, 3.35, -3.78], width: 4.2, height: .9, color: '#22201e', fontSize: 108, bg: '#faf6eb'
+    });
+    // User-uploadable Calligraphy Works on 3D Wall
+    Garden.addArt('calligraphy', {
+      id: 'calligraphy_left',
+      draw: (ctx, w, h) => XilingArt.drawUploadPlaceholder(ctx, w, h, '碑帖作品 ①', '请上传图片'),
+      position: [-2.2, 2.0, -3.8], width: 1.2, height: 1.9
+    });
+    Garden.addArt('calligraphy', {
+      id: 'calligraphy_right',
+      draw: (ctx, w, h) => XilingArt.drawUploadPlaceholder(ctx, w, h, '书法作品 ②', '请上传图片'),
+      position: [0, 2.0, -3.8], width: 1.2, height: 1.9
+    });
+    configs.calligraphy.objects = [
+      { label: '点击石鼓 · 上传与对照书法作品', point: [0, 1.45, -1.4], center: [0, .85, -1.4], action: 'shigu' }
+    ];
+  }
+
+  // 4. 绘画区：花木画园（梅花、牡丹、紫藤与画卷展示）
+  function painting() {
+    part({}, () => {
+      for (let i = 0; i < 20; i++) {
+        const z = -3.2 + i * .34, x = .65 * Math.sin(z * .85);
+        cylinder(x, .18, z, .52, .05, P.stone, 7);
+      }
+      // 梅花
+      for (const [x, z] of [[-3.1, -2.1], [-2.8, 1.8]]) {
+        const bark = rgb('#4a372d');
+        rod([x, .15, z], [x + .2, 2.1, z], .08, bark, 7, .04);
+        for (let i = 0; i < 14; i++) {
+          const a = i * .45, px = x + Math.cos(a) * .75, py = 1.6 + (i % 4) * .28, pz = z + Math.sin(a) * .75;
+          rod([x + .15, 1.8, z], [px, py, pz], .018, bark, 5);
+          sphere(px, py, pz, .15, .12, .15, P.plum, 1, 6, 4);
+        }
+      }
+      // 牡丹
+      for (const [x, z] of [[2.8, -1.9], [2.6, 2.2]]) {
+        bush(x, .25, z, .6);
+        for (let i = 0; i < 8; i++) {
+          const a = i * .8;
+          sphere(x + Math.cos(a) * .4, .65 + (i % 2) * .12, z + Math.sin(a) * .4, .16, .12, .16, P.peony, 1, 7, 4);
+        }
+      }
+      // 紫藤花架
+      for (const z of [-2.8, 2.8]) for (const x of [1.5, 4.2]) rod([x, .15, z], [x, 3.1, z], .06, P.wood, 6);
+      for (let z = -2.8; z <= 2.8; z += .9) rod([1.4, 3.1, z], [4.3, 3.1, z], .045, P.wood, 6);
+      for (let i = 0; i < 16; i++) {
+        const wx = 1.8 + (i % 4) * .65, wz = -2.3 + Math.floor(i / 4) * 1.4;
+        rod([wx, 3.1, wz], [wx, 2.35 - (i % 3) * .15, wz], .02, P.azurite, 5);
+        sphere(wx, 2.45 - (i % 3) * .15, wz, .12, .35, .12, P.wisteria, 1, 6, 4);
+      }
+    });
+    Garden.addSign('painting', {
+      text: '梅兰竹石 · 花木画园',
+      position: [0, 3.15, -3.78], width: 4.0, height: .9, color: '#22201e', fontSize: 108, bg: '#faf6eb'
+    });
+    // User-uploadable Paintings on 3D Wall
+    Garden.addArt('painting', { id: 'paint_plum', draw: (ctx, w, h) => XilingArt.drawUploadPlaceholder(ctx, w, h, '梅花展位', '请上传作品'), position: [-1.45, 1.95, -3.8], width: 1.05, height: 1.7 });
+    Garden.addArt('painting', { id: 'paint_peony', draw: (ctx, w, h) => XilingArt.drawUploadPlaceholder(ctx, w, h, '牡丹展位', '请上传作品'), position: [0, 1.95, -3.8], width: 1.05, height: 1.7 });
+    Garden.addArt('painting', { id: 'paint_wisteria', draw: (ctx, w, h) => XilingArt.drawUploadPlaceholder(ctx, w, h, '紫藤展位', '请上传作品'), position: [1.45, 1.95, -3.8], width: 1.05, height: 1.7 });
+
+    configs.painting.objects = [
+      { label: '点击梅花 · 上传与赏析作品', point: [-2.8, 2.2, 1.8], center: [-2.8, 1.5, 1.8], action: 'paint_plum' },
+      { label: '点击牡丹 · 上传与赏析作品', point: [2.6, 1.3, 2.2], center: [2.6, .8, 2.2], action: 'paint_peony' },
+      { label: '点击紫藤 · 上传与赏析作品', point: [2.8, 2.6, -.6], center: [2.8, 2.2, -.6], action: 'paint_wisteria' }
+    ];
+  }
+
+  // 5. 中央综合展厅：诗书画印融合核心
+  function central() {
+    part({}, () => {
+      for (const x of [-3.3, 3.3]) for (const z of [-2.4, 2.4]) cylinder(x, 1.9, z, .15, 3.6, P.lacquer, 14);
+      cylinder(0, .55, 0, 1.35, .9, P.wood, 8);
+      cylinder(0, 1.04, 0, 1.45, .08, P.stone, 8);
+      displayCase(-2.4, .13, -1.6, 1.3, .7);
+      displayCase(2.4, .13, -1.6, 1.3, .7);
+      displayCase(-2.4, .13, 1.6, 1.3, .7);
+      displayCase(2.4, .13, 1.6, 1.3, .7);
+      lantern(-2.4, 3.3, -1.6); lantern(2.4, 3.3, -1.6);
+      lantern(-2.4, 3.3, 1.6); lantern(2.4, 3.3, 1.6);
+    });
+    part({ spin: { pivot: [0, 0, 0], speed: .45 } }, () => {
+      box(0, 1.72, 0, .82, 1.15, .82, P.cinnabar);
+      sphere(0, 2.42, 0, .28, .22, .28, P.gold, 0, 10, 6);
+    });
+    Garden.addSign('central', {
+      text: '诗书画印 · 四绝合璧',
+      position: [0, 3.35, -3.78], width: 4.2, height: .95, color: '#a63429', fontSize: 112, bg: '#faf6eb'
+    });
+    Garden.addArt('central', {
+      id: 'central_main',
+      draw: (ctx, w, h) => XilingArt.drawUploadPlaceholder(ctx, w, h, '中央主展位', '请上传作品'),
+      position: [0, 1.9, -3.8], width: 1.25, height: 1.95
+    });
+    configs.central.objects = [
+      { label: '核心互动 · 上传与拆解诗书画印', point: [0, 2.75, 0], center: [0, 1.7, 0], action: 'four_arts' }
+    ];
+  }
+
+  // 6. 艺术传承区
+  function heritage() {
+    part({}, () => {
+      for (let x = -3.6; x <= 3.6; x += 2.4) {
+        box(x, 1.65, -3.45, 1.8, 2.9, .45, P.wood, 4);
+        for (let row = 0; row < 4; row++) {
+          box(x, .55 + row * .65, -3.35, 1.65, .06, .35, P.wood);
+          for (let i = 0; i < 6; i++)
+            box(x - .62 + i * .24, .78 + row * .65, -3.32, .14, .38, .28, rgb(['#2c3e50', '#a63429', '#3f6b58', '#d8ccb4', '#6b4c35', '#7d9c89'][i]));
+        }
+      }
+      box(0, .58, .3, 2.6, .88, 1.2, P.wood, 4);
+      box(0, 1.05, .3, 2.75, .07, 1.35, P.paper);
+      cylinder(-.6, 1.14, .3, .22, .06, P.ink, 14);
+      rod([.4, 1.12, .2], [.85, 1.16, .45], .025, P.wood, 6);
+      lantern(-2.4, 3.25, .3); lantern(2.4, 3.25, .3);
+    });
+    Garden.addSign('heritage', {
+      text: '海派宗师 · 薪火相传',
+      position: [0, 3.35, -3.78], width: 4.2, height: .9, color: '#22201e', fontSize: 108, bg: '#faf6eb'
+    });
+    configs.heritage.objects = [
+      { label: '艺术影响与历史地位', point: [0, 1.55, .3], center: [0, 1.1, .3], action: 'heritage_info' }
+    ];
+  }
+
+  // 7. 尾厅
+  function epilogue() {
+    part({}, () => {
+      cylinder(0, .55, 0, 1.15, .08, P.wood, 24);
+      cylinder(0, .3, 0, .25, .5, P.wood, 12);
+      for (const a of [0, 1.57, 3.14, 4.71]) cylinder(Math.cos(a) * 1.55, .32, Math.sin(a) * 1.55, .28, .44, P.stone, 12);
+      cylinder(-.18, .66, .1, .14, .14, P.azurite, 12);
+      for (const [tx, tz] of [[.2, .18], [.24, -.16], [-.2, -.22]]) cylinder(tx, .63, tz, .07, .07, P.paper, 10);
+      pot(-3.8, .13, -2.6, .32, .55); pot(3.8, .13, -2.6, .32, .55);
+      lantern(0, 3.3, 0);
+    });
+    Garden.addSign('epilogue', {
+      text: '湖山印痕 · 雅集终章',
+      position: [0, 3.35, -3.78], width: 4.2, height: .9, color: '#3f6b58', fontSize: 108, bg: '#faf6eb'
+    });
+    configs.epilogue.objects = [
+      { label: '进入 · 互动问答与总结', point: [0, 1.25, 0], center: [0, .7, 0], action: 'quiz' }
+    ];
+  }
+
+  function build() {
+    let count = 0;
+    for (const room of ['entrance', 'seal', 'calligraphy', 'painting', 'central', 'heritage', 'epilogue']) {
+      k.begin(room);
+      shell(room);
+      ({ entrance, seal, calligraphy, painting, central, heritage, epilogue }[room])();
+      count += k.end();
+    }
+    Garden.select('exterior');
+    return count;
+  }
+
+  return { build, configs };
+})();
+</script>
+<script>
+/* Preserved Floor-level navigation & collision footprints for all 7 Xiling spaces. */
+window.Walk = (() => {
+  const starts = {
+    entrance:    [0, 1.62, 2.7],
+    seal:        [0, 1.62, 2.7],
+    calligraphy: [0, 1.62, 2.7],
+    painting:    [.25, 1.64, 2.85],
+    central:     [0, 1.62, 2.7],
+    heritage:    [0, 1.62, 2.7],
+    epilogue:    [0, 1.62, 2.7]
+  };
+  const positions = {}, held = new Set();
+  let current = 'entrance', enabled = false;
+
+  const solids = {
+    entrance:    [[-2.4, -2.5, 1.3, 1.1, 0], [2.4, -2.6, 1.7, .4, 0]],
+    seal:        [[-2.6, -1.6, 1.4, 1.4, 0], [2.6, -1.6, 1.3, 1.3, 0], [0, .3, 2.35, 1.45, 0], [-3.1, 1.8, 1.6, .85, 0]],
+    calligraphy: [[-2.4, -1.4, 1.0, 1.0, 0], [0, -1.4, 1.0, 1.0, 0], [2.4, -1.4, 1.0, 1.0, 0], [-2.4, 1.2, 1.0, 1.0, 0], [0, 1.2, 1.0, 1.0, 0], [2.4, 1.2, 1.0, 1.0, 0]],
+    painting:    [],
+    central:     [[0, 0, 2.7, 2.7, 0], [-2.4, -1.6, 1.4, .8, 0], [2.4, -1.6, 1.4, .8, 0], [-2.4, 1.6, 1.4, .8, 0], [2.4, 1.6, 1.4, .8, 0]],
+    heritage:    [[0, .3, 2.75, 1.35, 0], [-3.6, -3.45, 1.9, .6, 0], [-1.2, -3.45, 1.9, .6, 0], [1.2, -3.45, 1.9, .6, 0], [3.6, -3.45, 1.9, .6, 0]],
+    epilogue:    [[0, 0, 2.3, 2.3, 0]]
+  };
+  const pots = {
+    entrance:    [[-4.1, 2.6, .5], [4.1, 2.6, .5]],
+    seal:        [[3.6, 1.8, .6]],
+    calligraphy: [],
+    painting:    [],
+    central:     [],
+    heritage:    [],
+    epilogue:    [[-3.8, -2.6, .5], [3.8, -2.6, .5]]
+  };
+
+  function blocked(x, z) {
+    const radius = .2;
+    if (Math.abs(x) > 4.55 || Math.abs(z) > 3.6) return true;
+    if (current === 'painting' && Math.abs(x - .65 * Math.sin(z * .85)) > 1.15) return true;
+    for (const [cx, cz, w, d, a] of solids[current]) {
+      const dx = x - cx, dz = z - cz;
+      const lx = Math.cos(a) * dx - Math.sin(a) * dz;
+      const lz = Math.sin(a) * dx + Math.cos(a) * dz;
+      const qx = Math.max(Math.abs(lx) - w / 2, 0), qz = Math.max(Math.abs(lz) - d / 2, 0);
+      if (qx * qx + qz * qz < radius * radius) return true;
+    }
+    return pots[current].some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + radius);
+  }
+
+  function eye() { return [...(positions[current] ||= starts[current].slice())]; }
+  function clear() { held.clear(); document.querySelectorAll('[data-walk]').forEach(b => b.classList.remove('pressed')); }
+  function setRoom(room) { clear(); current = room; positions[current] ||= starts[current].slice(); }
+  function setEnabled(value) {
+    enabled = value;
+    if (!value) clear();
+    const controls = document.querySelector('#walk-controls');
+    if (controls) controls.hidden = !value;
+  }
+  function update(dt, yaw) {
+    if (!enabled || document.querySelector('dialog[open]') || document.hidden) { clear(); return; }
+    const forward = (held.has('forward') ? 1 : 0) - (held.has('backward') ? 1 : 0);
+    const side = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0);
+    const length = Math.hypot(forward, side);
+    if (!length) return;
+    const amount = 1.55 * Math.min(dt, .06) / length;
+    const dx = (Math.sin(yaw) * forward + Math.cos(yaw) * side) * amount;
+    const dz = (-Math.cos(yaw) * forward + Math.sin(yaw) * side) * amount;
+    const p = positions[current];
+    if (!blocked(p[0] + dx, p[2])) p[0] += dx;
+    if (!blocked(p[0], p[2] + dz)) p[2] += dz;
+  }
+
+  const keys = { KeyW: 'forward', KeyS: 'backward', KeyA: 'left', KeyD: 'right' };
+  addEventListener('keydown', e => {
+    if (!enabled || !keys[e.code] || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    held.add(keys[e.code]);
+  });
+  addEventListener('keyup', e => { if (keys[e.code]) held.delete(keys[e.code]); });
+  addEventListener('blur', clear);
+  document.addEventListener('visibilitychange', clear);
+
+  for (const b of document.querySelectorAll('[data-walk]')) {
+    b.addEventListener('pointerdown', e => {
+      if (!enabled) return;
+      e.preventDefault();
+      b.setPointerCapture(e.pointerId);
+      held.add(b.dataset.walk);
+      b.classList.add('pressed');
+    });
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      b.addEventListener(name, () => { held.delete(b.dataset.walk); b.classList.remove('pressed'); });
+  }
+
+  return {
+    eye, update, setRoom, setEnabled, clear,
+    reset() { positions[current] = starts[current].slice(); clear(); },
+    status: () => ({ enabled, eye: eye(), moving: [...held] })
+  };
+})();
+</script>
+<script>
+/* Preserved camera rig, door entry animation, state machine, 7-space switching & Rich Core Interactions */
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const body = document.body, canvas = $('#world');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!window.Garden || !window.Rooms) return;
+
+  let state = 'loading', start = performance.now(), entryAt = 0, angle = 0, orbit = 0;
+  let dragging = false, previousX = 0, previousY = 0, doorAngle = 0, vertices = 0, shown = 0, last = 0, failed = false;
+  let room = 'entrance', view = 'panorama', yaw = .61, pitch = .57, zoom = 1, hotspots = [], roomTransition = null;
+
+  canvas.tabIndex = 0;
+  function fail(message) { failed = true; $('#error').hidden = false; $('#error-message').textContent = message; }
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail('三维画面暂时中断了，请重新打开西泠小岛。'); });
+
+  const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+  function exteriorCamera() {
+    const a = .785 + angle + (reduced ? 0 : orbit), r = innerWidth < 761 ? 27.5 : 24.5;
+    return { eye: [Math.sin(a) * r, 19.2, Math.cos(a) * r], target: [-.2, 1.75, .2], a, r };
+  }
+
+  function roomCamera() {
+    if (view === 'panorama') {
+      const eye = Walk.eye();
+      return { eye, target: [eye[0] + Math.sin(yaw) * 5, eye[1] + Math.sin(pitch) * 4, eye[2] - Math.cos(yaw) * 5] };
+    }
+    const r = (innerWidth < 761 ? Math.max(24.5, 21 * innerHeight / innerWidth) : 18.9) * zoom;
+    return { eye: [Math.sin(yaw) * Math.cos(pitch) * r, Math.sin(pitch) * r + .5, Math.cos(yaw) * Math.cos(pitch) * r], target: [0, 1.05, 0] };
+  }
+
+  function updateHotspots() {
+    for (const item of hotspots) {
+      const p = Garden.project(item.point, item.wall);
+      item.element.hidden = !p.visible || state !== 'inside';
+      if (p.visible) {
+        const half = item.element.offsetWidth / 2;
+        item.element.style.left = Math.max(half + 12, Math.min(innerWidth - half - 12, p.x)) + 'px';
+        item.element.style.top = p.y + 'px';
+      }
+    }
+  }
+
+  function render(now) {
+    requestAnimationFrame(render);
+    if (failed || document.hidden || now - last < 32) return;
+    const dt = Math.min((now - last) / 1000, .1);
+    last = now;
+    const t = reduced ? 0 : now / 1000;
+
+    if (state === 'ready' && !dragging && !reduced) orbit += dt * .085;
+    if (state === 'loading' || state === 'ready' || state === 'entering') {
+      const cam = exteriorCamera();
+      let eye = cam.eye, target = cam.target;
+      if (state === 'entering') {
+        const q = (now - entryAt) / (reduced ? 120 : 5400), f = smooth(q / .64);
+        const a = Math.atan2(Math.sin(cam.a), Math.cos(cam.a)) * (1 - f), r = cam.r + (3.25 - cam.r) * f;
+        eye = [Math.sin(a) * r, 19.2 + (2.55 - 19.2) * f, Math.cos(a) * r];
+        target = mix(target, [0, 2.50, .75], f);
+        doorAngle = -smooth((q - .48) / .27) * 1.62;
+        if (q > .64) {
+          eye = mix([0, 2.55, 3.25], [0, 2.52, .25], smooth((q - .64) / .36));
+          target = [0, 2.50, -.45];
+        }
+        $('#room-fade').style.opacity = smooth((q - .74) / .15);
+        if (q >= .92) { finishEntry(); return; }
+      }
+      Garden.render(t, eye, target, doorAngle, state === 'entering' ? smooth((now - entryAt) / 1500) : 0);
+    } else if (state === 'inside' || state === 'room-transition') {
+      Walk.setEnabled(state === 'inside' && view === 'panorama');
+      Walk.update(dt, yaw);
+      const cam = roomCamera();
+      if (roomTransition) {
+        const q = (now - roomTransition.start) / (reduced ? 70 : 1800);
+        Garden.open(roomTransition.door.key, -smooth(q / .6) * 1.5);
+        if (!reduced) {
+          cam.eye = mix(roomTransition.camera.eye, roomTransition.door.center, smooth(q / .9) * .65);
+          cam.target = mix(roomTransition.camera.target, roomTransition.door.center, smooth(q / .6));
+        }
+        $('#room-fade').style.opacity = smooth((q - .48) / .35);
+        if (q >= 1) {
+          const to = roomTransition.door.to;
+          roomTransition = null;
+          if (to === 'exterior') backToIsland();
+          else showRoom(to);
+          fadeOut();
+          return;
+        }
+      }
+      Garden.render(t, cam.eye, cam.target, 0, 1);
+      updateHotspots();
+    }
+
+    if (state === 'loading') {
+      shown = Math.min(100, Math.floor((now - start) / 20));
+      $('.fill').style.width = shown + '%';
+      $('.track').setAttribute('aria-valuenow', shown);
+      $('#percent').textContent = shown + '%';
+      if (shown > 70) $('#load-label').textContent = '孤山坡地、月洞门与七大展厅已就绪';
+      if (shown >= 100) {
+        state = 'ready';
+        setTimeout(() => {
+          $('.loading').classList.add('done');
+          body.classList.add('ready');
+          $('.choice').setAttribute('aria-hidden', 'false');
+          for (const b of document.querySelectorAll('.choices button')) b.disabled = false;
+        }, 280);
+      }
+    }
+  }
+
+  function fadeOut() {
+    const el = $('#room-fade');
+    el.classList.remove('busy');
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 1 : 600, fill: 'none' });
+    el.style.opacity = 0;
+  }
+
+  const NOTES = {
+    wuchangshuo: {
+      tag: '1. 入口序厅 · 人物生平',
+      title: '吴昌硕（1844—1927）',
+      body: '原名俊，字昌硕，别号苦铁、缶庐，浙江安吉人。晚清至民国时期集“诗、书、画、印”四绝于一身的艺术大师，海派书画领袖。1913 年受推举出任西泠印社首任社长，以“金石气”入书画，开创雄浑苍古的一代宗风。'
+    },
+    xiling_intro: {
+      tag: '1. 入口序厅 · 印社沿革',
+      title: '杭州西泠印社（1904 年创社）',
+      body: '坐落于杭州西湖孤山南麓，由丁仁、王禔、吴隐、叶铭四位篆刻家创立，以“保存金石、研究印学，兼及书画”为宗旨，依山势营建柏堂、竹阁、华严经塔等建筑，被誉为“天下第一名社”。'
+    },
+    heritage_info: {
+      tag: '6. 艺术传承区 · 历史地位',
+      title: '海派宗师 · 薪火相传',
+      body: '吴昌硕“以金石气入画”的理念深刻影响了齐白石、陈师曾、潘天寿、王个簃、沙孟海等现当代大家，使西泠印社成为百年来中国传统书画篆刻传承的重要精神坐标。'
+    }
+  };
+
+  // 用户上传图片缓存（同步更新弹窗预览与 3D 展厅墙面贴图）
+  const userImages = new Map();
+  let pendingUpload = null;
+  const fileInput = $('#art-file-input');
+  function triggerImageUpload(slotKey, wallId, onDone) {
+    pendingUpload = { slotKey, wallId, onDone };
+    fileInput.value = '';
+    fileInput.click();
+  }
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file || !pendingUpload) return;
+    const { slotKey, wallId, onDone } = pendingUpload;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        userImages.set(slotKey, { url: reader.result, img });
+        if (wallId) Garden.updateArt(wallId, img);
+        if (onDone) onDone();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function renderUploadStage(container, slotKey, wallId, title, hint, zoomable = false) {
+    container.replaceChildren();
+    const rec = userImages.get(slotKey);
+    if (rec) {
+      const im = document.createElement('img');
+      im.src = rec.url;
+      im.alt = title;
+      if (zoomable) {
+        im.addEventListener('click', () => $('#paint-zoom-btn').click());
+      }
+      container.append(im);
+    } else {
+      const box = document.createElement('div');
+      box.className = 'upload-empty';
+      box.innerHTML = `<strong>${title}</strong><span>${hint}</span>`;
+      box.addEventListener('click', () => triggerImageUpload(slotKey, wallId, () => renderUploadStage(container, slotKey, wallId, title, hint, zoomable)));
+      container.append(box);
+    }
+  }
+
+  function openAction(action) {
+    if (action === 'upload_entrance_plum') {
+      openPaintDialog('entrance_plum');
+      return;
+    }
+    if (action === 'seal_stamp' || action === 'seal_works') {
+      renderSealPad();
+      $('#seal-dialog').showModal();
+      return;
+    }
+    if (action === 'shigu') {
+      renderShiguCompare();
+      $('#shigu-dialog').showModal();
+      return;
+    }
+    if (action.startsWith('paint_')) {
+      openPaintDialog(action);
+      return;
+    }
+    if (action === 'four_arts') {
+      renderFourArts('all');
+      $('#fourarts-dialog').showModal();
+      return;
+    }
+    if (action === 'quiz') {
+      initQuiz();
+      $('#quiz-dialog').showModal();
+      return;
+    }
+    const info = NOTES[action];
+    if (!info) return;
+    $('#inspect-tag').textContent = info.tag;
+    $('#inspect-title').textContent = info.title;
+    $('#inspect-body').textContent = info.body;
+    $('#inspect-dialog').showModal();
+  }
+
+  // 2. 篆刻区：上传印章图与虚拟钤印
+  let activeSealSlot = 'seal_1';
+  function renderSealPad() {
+    const print = $('#stamp-print');
+    print.classList.remove('stamped');
+    const rec = userImages.get(activeSealSlot);
+    if (rec) {
+      print.innerHTML = `<img src="${rec.url}" alt="已上传印章">`;
+    } else {
+      print.innerHTML = '<span style="font-size:12px;color:#7e7668;">未上传印章</span>';
+    }
+  }
+  for (const btn of document.querySelectorAll('[data-seal-slot]')) {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-seal-slot]').forEach(b => b.setAttribute('aria-pressed', b === btn));
+      activeSealSlot = btn.dataset.sealSlot;
+      renderSealPad();
+    });
+  }
+  $('#upload-seal-btn').addEventListener('click', () => {
+    triggerImageUpload(activeSealSlot, 'seal_wall', renderSealPad);
+  });
+  $('#do-stamp').addEventListener('click', () => {
+    if (!userImages.has(activeSealSlot)) {
+      triggerImageUpload(activeSealSlot, 'seal_wall', () => { renderSealPad(); requestAnimationFrame(() => $('#stamp-print').classList.add('stamped')); });
+      return;
+    }
+    const print = $('#stamp-print');
+    print.classList.remove('stamped');
+    requestAnimationFrame(() => print.classList.add('stamped'));
+  });
+  $('#clear-stamp').addEventListener('click', () => $('#stamp-print').classList.remove('stamped'));
+
+  // 3. 书法区：自定义上传碑帖与书法作品对照
+  function renderShiguCompare() {
+    renderUploadStage($('#shigu-left-stage'), 'calligraphy_left', 'calligraphy_left', '待上传碑帖 ①', '点击选择本地图片');
+    renderUploadStage($('#shigu-right-stage'), 'calligraphy_right', 'calligraphy_right', '待上传书法作品 ②', '点击选择本地图片');
+  }
+  $('#upload-shigu-left').addEventListener('click', () => triggerImageUpload('calligraphy_left', 'calligraphy_left', renderShiguCompare));
+  $('#upload-shigu-right').addEventListener('click', () => triggerImageUpload('calligraphy_right', 'calligraphy_right', renderShiguCompare));
+
+  // 1 & 4. 入口序厅右壁画作 & 绘画区三幅作品：自定义上传 + 局部放大
+  const PAINT_DATA = {
+    entrance_plum: { tag: '1. 入口序厅 · 右壁展示', title: '序厅右壁画作（自定义上传）', desc: '请上传您要展示的书画作品图片，上传后将同步悬挂于入口序厅右壁。', wallId: 'entrance_plum' },
+    paint_plum: { tag: '4. 绘画区 · 花木画园', title: '梅花展位作品（自定义上传）', desc: '点击「上传 / 更换作品图片」即可在本展位及三维展墙展示您上传的作品，并支持局部放大观察。', wallId: 'paint_plum' },
+    paint_peony: { tag: '4. 绘画区 · 花木画园', title: '牡丹展位作品（自定义上传）', desc: '点击「上传 / 更换作品图片」即可在本展位及三维展墙展示您上传的作品，并支持局部放大观察。', wallId: 'paint_peony' },
+    paint_wisteria: { tag: '4. 绘画区 · 花木画园', title: '紫藤展位作品（自定义上传）', desc: '点击「上传 / 更换作品图片」即可在本展位及三维展墙展示您上传的作品，并支持局部放大观察。', wallId: 'paint_wisteria' }
+  };
+  let activePaintKey = 'paint_plum';
+  function openPaintDialog(key) {
+    activePaintKey = PAINT_DATA[key] ? key : 'paint_plum';
+    const data = PAINT_DATA[activePaintKey];
+    $('#paint-tag').textContent = data.tag;
+    $('#paint-title').textContent = data.title;
+    $('#paint-desc').textContent = data.desc;
+    $('#paint-zoom-btn').textContent = '放大作品局部';
+    renderUploadStage($('#paint-stage'), activePaintKey, data.wallId, data.title, '点击此处或下方按钮上传本地图片', true);
+    $('#paint-dialog').showModal();
+  }
+  $('#upload-paint-btn').addEventListener('click', () => {
+    const data = PAINT_DATA[activePaintKey];
+    triggerImageUpload(activePaintKey, data.wallId, () => {
+      $('#paint-zoom-btn').textContent = '放大作品局部';
+      renderUploadStage($('#paint-stage'), activePaintKey, data.wallId, data.title, '点击此处或下方按钮上传本地图片', true);
+    });
+  });
+  $('#paint-zoom-btn').addEventListener('click', () => {
+    const im = $('#paint-stage img');
+    if (!im) return;
+    const z = im.classList.toggle('zoomed');
+    $('#paint-zoom-btn').textContent = z ? '还原全图' : '放大作品局部';
+  });
+
+  // 5. 中央综合展厅：诗书画印四绝自定义上传与分项展示
+  const FOUR_DESC = {
+    all: '【完整作品】上传完整书画作品后，将同步展示于中央综合展厅主墙面。',
+    paint: '【① 绘画部分】可上传作品中的绘画局部或构图细节图。',
+    poem: '【② 题款与诗】可上传作品中的题款、跋文或书法局部图。',
+    seal: '【③ 印章部分】可上传作品上的钤印局部或印蜕细节图。'
+  };
+  let activeFourMode = 'all';
+  function renderFourArts(mode) {
+    activeFourMode = mode;
+    document.querySelectorAll('[data-four]').forEach(b => b.setAttribute('aria-pressed', b.dataset.four === mode));
+    const slotKey = 'central_' + mode;
+    const wallId = mode === 'all' ? 'central_main' : null;
+    renderUploadStage($('#fourarts-stage'), slotKey, wallId, '待上传：' + (mode === 'all' ? '完整作品' : mode === 'paint' ? '绘画部分' : mode === 'poem' ? '题款与诗' : '印章部分'), '点击此处或下方按钮上传本地图片');
+    $('#fourarts-desc').textContent = FOUR_DESC[mode];
+  }
+  for (const b of document.querySelectorAll('[data-four]')) {
+    b.addEventListener('click', () => renderFourArts(b.dataset.four));
+  }
+  $('#upload-fourarts-btn').addEventListener('click', () => {
+    const slotKey = 'central_' + activeFourMode;
+    const wallId = activeFourMode === 'all' ? 'central_main' : null;
+    triggerImageUpload(slotKey, wallId, () => renderFourArts(activeFourMode));
+  });
+
+  // 7. 尾厅：互动问答与总结
+  const QUESTIONS = [
+    { q: '1 / 3：西泠印社于哪一年在杭州西湖孤山创立，吴昌硕何时出任首任社长？', opts: ['1904 年创社，1913 年吴昌硕任首任社长', '1911 年创社，1920 年任社长', '1898 年创社，1904 年任社长'], ans: 0, tip: '西泠印社创立于 1904 年，1913 年全体公推吴昌硕为首任社长。' },
+    { q: '2 / 3：吴昌硕一生临习最多、并以此奠定“以书入画”金石笔法的古代石刻是？', opts: ['《兰亭序》', '《石鼓文》', '《颜勤礼碑》'], ans: 1, tip: '吴昌硕临习《石鼓文》数十年，将其雄浑笔法融入篆刻与写意花卉之中。' },
+    { q: '3 / 3：中央综合展厅重点呈现的吴昌硕艺术核心融合是哪四绝？', opts: ['琴、棋、书、画', '诗、书、画、印', '亭、台、楼、阁'], ans: 1, tip: '“诗、书、画、印”四绝合璧，构成了吴昌硕与中国文人写意艺术的高峰。' }
+  ];
+  let qIndex = 0, qScore = 0;
+  function initQuiz() { qIndex = 0; qScore = 0; renderQuiz(); }
+  function renderQuiz() {
+    const qEl = $('#quiz-q'), optsEl = $('#quiz-opts'), fbEl = $('#quiz-feedback'), nextBtn = $('#quiz-next');
+    fbEl.textContent = ''; nextBtn.hidden = true;
+    if (qIndex >= QUESTIONS.length) {
+      qEl.textContent = `游览总结：已完成全部 3 题问答（答对 ${qScore} / ${QUESTIONS.length} 题）！`;
+      optsEl.innerHTML = '<p style="margin:0;font-size:13px;line-height:1.9;color:#3d3832;">你已走过孤山月洞门、印石庭院、石鼓碑廊、花木画园与中央诗书画印展厅。方寸金石之间，正是百年西泠印社生生不息的文人风骨。</p>';
+      return;
+    }
+    const item = QUESTIONS[qIndex];
+    qEl.textContent = item.q; optsEl.innerHTML = '';
+    item.opts.forEach((txt, idx) => {
+      const b = document.createElement('button'); b.textContent = txt;
+      b.addEventListener('click', () => {
+        const all = optsEl.querySelectorAll('button'); all.forEach(x => x.disabled = true);
+        if (idx === item.ans) { b.classList.add('correct'); qScore++; fbEl.textContent = '正确！' + item.tip; }
+        else { b.classList.add('wrong'); all[item.ans].classList.add('correct'); fbEl.textContent = '解析：' + item.tip; }
+        nextBtn.hidden = false;
+        nextBtn.textContent = qIndex === QUESTIONS.length - 1 ? '查看游览总结' : '下一题 →';
+      });
+      optsEl.append(b);
+    });
+  }
+  $('#quiz-next').addEventListener('click', () => { qIndex++; renderQuiz(); });
+
+  function showRoom(name) {
+    room = name; state = 'inside';
+    Walk.setRoom(name); Walk.setEnabled(view === 'panorama');
+    Garden.select(name); Garden.setMode(view);
+    yaw = view === 'mini' ? .61 : 0; pitch = view === 'mini' ? .57 : -.03; zoom = 1;
+    body.classList.add('inside');
+    $('#house-hud').hidden = false;
+    $('#to-central').hidden = name === 'central';
+    $('#room-name').textContent = Rooms.configs[name].title;
+    $('#room-menu').hidden = true;
+    $('#room-map').setAttribute('aria-expanded', 'false');
+    for (const b of document.querySelectorAll('[data-room]')) b.setAttribute('aria-current', b.dataset.room === name ? 'page' : 'false');
+    buildHotspots();
+    $('#room-help').textContent = view === 'mini' ? '拖动环视 360° · 点击展门切换空间' : (innerWidth < 761 ? '按住箭头走动 · 拖动画面转向' : 'WASD 走动 · 拖动 / 方向键转向');
+    canvas.focus({ preventScroll: true });
+  }
+
+  function buildHotspots() {
+    const host = $('#hotspots'); host.replaceChildren(); hotspots = [];
+    for (const d of Rooms.configs[room].doors) {
+      const el = document.createElement('button'); el.className = 'hotspot'; el.hidden = true;
+      el.innerHTML = '<span class="door-symbol">⌑</span>' + d.label;
+      el.addEventListener('click', () => enterDoor(d));
+      host.append(el); hotspots.push({ ...d, element: el });
+    }
+    for (const obj of Rooms.configs[room].objects || []) {
+      const el = document.createElement('button'); el.className = 'hotspot'; el.hidden = true;
+      el.textContent = obj.label;
+      el.addEventListener('click', () => openAction(obj.action));
+      host.append(el); hotspots.push({ ...obj, element: el });
+    }
+  }
+
+  function enterDoor(door) {
+    Walk.clear(); if (state !== 'inside') return;
+    state = 'room-transition'; roomTransition = { door, start: performance.now(), camera: roomCamera() };
+    $('#room-fade').classList.add('busy'); for (const h of hotspots) h.element.hidden = true;
+  }
+
+  function beginEntry() {
+    if (state !== 'ready') return;
+    state = 'entering'; body.classList.add('entering'); body.classList.remove('ready');
+    $('.choice').setAttribute('aria-hidden', 'true');
+    for (const b of document.querySelectorAll('.choices button')) b.disabled = true;
+    $('#skip').hidden = false; entryAt = performance.now();
+  }
+
+  function finishEntry() {
+    if (state !== 'entering') return;
+    $('#skip').hidden = true; showRoom('entrance'); fadeOut();
+  }
+
+  function backToIsland() {
+    Walk.setEnabled(false); state = 'ready'; roomTransition = null; doorAngle = 0; angle = 0; orbit = 0;
+    Garden.select('exterior'); Garden.setMode('mini'); $('#house-hud').hidden = true;
+    body.classList.remove('inside', 'entering'); body.classList.add('ready');
+    $('.choice').setAttribute('aria-hidden', 'false');
+    for (const b of document.querySelectorAll('.choices button')) b.disabled = false;
+    $('#yes').focus({ preventScroll: true });
+  }
+
+  function setView(mode) {
+    if (state !== 'inside') return;
+    view = mode; Walk.setEnabled(mode === 'panorama'); Garden.setMode(mode);
+    yaw = mode === 'mini' ? .61 : 0; pitch = mode === 'mini' ? .57 : -.03; zoom = 1;
+    $('#mini-view').setAttribute('aria-pressed', mode === 'mini');
+    $('#pan-view').setAttribute('aria-pressed', mode === 'panorama');
+    $('#zoom-in').disabled = mode === 'panorama'; $('#zoom-out').disabled = mode === 'panorama';
+    $('#room-help').textContent = mode === 'mini' ? '拖动环视 360° · 点击展门切换空间' : (innerWidth < 761 ? '按住箭头走动 · 拖动画面转向' : 'WASD 走动 · 拖动 / 方向键转向');
+    canvas.focus({ preventScroll: true });
+  }
+
+  $('#yes').addEventListener('click', beginEntry);
+  $('#skip').addEventListener('click', finishEntry);
+  $('#no').addEventListener('click', () => { if (state === 'ready') { state = 'leaving'; body.classList.add('leaving'); } });
+  $('#to-island').addEventListener('click', backToIsland);
+  $('#to-central').addEventListener('click', () => { if (state === 'inside') { showRoom('central'); fadeOut(); } });
+  $('#room-map').addEventListener('click', () => {
+    const menu = $('#room-menu'); menu.hidden = !menu.hidden;
+    $('#room-map').setAttribute('aria-expanded', !menu.hidden);
+  });
+  for (const b of document.querySelectorAll('[data-room]')) {
+    b.addEventListener('click', () => {
+      const to = b.dataset.room; $('#room-menu').hidden = true;
+      if (state !== 'inside' || room === to) return;
+      const d = Rooms.configs[room].doors.find(d => d.to === to) || { ...Rooms.configs[room].doors[0], to };
+      enterDoor(d);
+    });
+  }
+  $('#mini-view').addEventListener('click', () => setView('mini'));
+  $('#pan-view').addEventListener('click', () => setView('panorama'));
+  $('#zoom-in').addEventListener('click', () => zoom = Math.max(.72, zoom - .1));
+  $('#zoom-out').addEventListener('click', () => zoom = Math.min(1.4, zoom + .1));
+  $('#reset-view').addEventListener('click', () => { Walk.reset(); setView(view); });
+
+  for (const [dlgId, closeId] of [['inspect-dialog', 'inspect-close'], ['seal-dialog', 'seal-close'], ['shigu-dialog', 'shigu-close'], ['paint-dialog', 'paint-close'], ['fourarts-dialog', 'fourarts-close'], ['quiz-dialog', 'quiz-close']]) {
+    const dlg = $('#' + dlgId);
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    $('#' + closeId).addEventListener('click', () => dlg.close());
+  }
+  $('#inspect-ok').addEventListener('click', () => $('#inspect-dialog').close());
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!['ready', 'inside'].includes(state)) return;
+    dragging = true; previousX = e.clientX; previousY = e.clientY;
+    canvas.setPointerCapture(e.pointerId); canvas.focus({ preventScroll: true });
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - previousX, dy = e.clientY - previousY;
+    if (state === 'ready') angle += dx * .004;
+    else {
+      yaw += (view === 'mini' ? -1 : 1) * dx * .006;
+      pitch = Math.max(view === 'mini' ? .2 : -.8, Math.min(view === 'mini' ? 1.22 : .8, pitch + (view === 'mini' ? 1 : -1) * dy * .004));
+    }
+    previousX = e.clientX; previousY = e.clientY;
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(ev, () => dragging = false);
+
+  canvas.addEventListener('wheel', e => {
+    if (state === 'inside' && view === 'mini') { e.preventDefault(); zoom = Math.max(.72, Math.min(1.4, zoom + e.deltaY * .001)); }
+  }, { passive: false });
+
+  canvas.addEventListener('keydown', e => {
+    if (state !== 'inside') return;
+    const actions = {
+      ArrowLeft: () => yaw -= .15, ArrowRight: () => yaw += .15,
+      ArrowUp: () => pitch = Math.min(view === 'mini' ? 1.22 : .8, pitch + .09),
+      ArrowDown: () => pitch = Math.max(view === 'mini' ? .2 : -.8, pitch - .09),
+      '+': () => zoom = Math.max(.72, zoom - .1), '-': () => zoom = Math.min(1.4, zoom + .1)
+    };
+    if (actions[e.key]) { e.preventDefault(); actions[e.key](); }
+  });
+
+  setTimeout(() => {
+    try {
+      $('#load-label').textContent = '修筑孤山坡地、月洞门与七大展厅';
+      vertices = Garden.build() + Rooms.build();
+      requestAnimationFrame(render);
+    } catch (e) {
+      fail('西泠小岛未能搭建完成：' + e.message);
+    }
+  }, 80);
+})();
+</script>
+</body>
+</html>
